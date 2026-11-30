@@ -1,0 +1,1 @@
+ALTER TABLE public.roster_entries ADD COLUMN IF NOT EXISTS location text NOT NULL DEFAULT 'On-Site';
