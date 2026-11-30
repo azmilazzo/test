@@ -54,3 +54,8 @@ Build: `bun run build` / `npm run build` — verified 2026-11-30.
 - The database rows (attendance, access requests, users). Export those
   from Supabase separately (SQL dump / CSV) after resuming the project.
 - Lovable AI credits / Lovable Cloud hosting. This is a standalone copy.
+
+## Vercel deployment notes (added 2026-11-30)
+- Deployed as Vercel project `tengah-ops-dashboard` (team azmilazzos-projects) via the Vercel CLI, not the git integration — the Muse Vercel connection cannot access that team (403), so deploys are manual: `vercel --prod` from this folder.
+- Env vars set in Vercel (production + preview): VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_PROJECT_ID, SUPABASE_SERVICE_ROLE_KEY, NITRO_PRESET=vercel.
+- Vercel blocks deploys of @tanstack/react-start below 1.168.60 (CVE-2026-102989 XSS). Fixed by bumping react-start to 1.168.60 plus the matching @tanstack/router-core 1.171.34 and @tanstack/react-router 1.170.42 — the TanStack packages must move together or the build fails with missing exports from router-core. Do not use the DANGEROUSLY_DEPLOY_VULNERABLE_TANSTACK_START_XSS bypass.
