@@ -5,8 +5,11 @@ attendance). Original Lovable project: `95990551-8883-4722-9f7e-7249aabc8492`
 ("Block Access Control", created 2026-07-03, last edited 2026-11-29).
 
 Exported 2026-11-30 by reading every file through the Lovable API.
-106 source files cloned. The `.env` file was deliberately NOT copied
-(it holds secrets) — use `.env.example` instead.
+106 source files cloned, plus the `.env` file as requested. That `.env`
+holds only the Supabase project URL and publishable (anon) keys — the
+same keys the published app already ships in the browser — and no
+service-role key. Keep the service-role key out of git; set it only
+in Vercel / your host's environment variables.
 
 ## Changes made for running outside Lovable
 

@@ -31,7 +31,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment / secrets - never commit real keys
-.env
-.env.*
+# .env is intentionally included in this export (see README-EXPORT.md):
+# it holds only Supabase publishable keys, no service-role key.
 !.env.example
