@@ -466,11 +466,10 @@
           header: function (d, o) {
             return [
               "*NEW ORDER*", "",
-              "*" + o.brand + "*",
+              o.brand + " (" + o.areaTag + ")",
               o.companyShort,
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               o.invoiceEmail, "", "Date: " + d.dmy, "Day: " + d.dayLong, "", "*ITEMS*"
             ];
           },
@@ -514,10 +513,9 @@
           style: "equals",
           header: function (d, o) {
             return [
-              "*" + o.brand + "*",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.brand + " (" + o.areaTag + ")",
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
@@ -550,7 +548,7 @@
           sub: "Frozen otah",
           style: "dash",
           header: function (d, o) {
-            return ["*NEW ORDER*", "OUTLET - " + o.nameUpper, o.street, o.unitBuilding, o.cityPostcode, "Date: " + d.dmy, "Day: " + d.dayLong, ""];
+            return ["*NEW ORDER*", "OUTLET - " + o.nameUpper, o.street + ", " + o.unitBuilding, o.cityPostcode + ".", "", "Date: " + d.dmy, "Day: " + d.dayLong, ""];
           },
           line: function (item, qty) {
             return item.name + " - " + qty + (item.unit ? item.unit : "");
@@ -566,10 +564,10 @@
           style: "colon",
           header: function (d, o) {
             return [
-              "*" + o.name + "*",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.brand + " (" + o.areaTag + ")",
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
               ""
@@ -612,11 +610,11 @@
           header: function (d, o) {
             return [
               "*NEW ORDER*", "",
-              "*" + o.brandUpper + "*",
+              o.brand + " (" + o.areaTag + ")",
               o.companyUpper,
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
               ""
@@ -642,9 +640,8 @@
             return [
               "*NEW ORDER*",
               "OUTLET - *" + o.nameUpper + "*",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               "",
               "Billing Company : " + o.companyLegalUpper,
               o.billingEmail,
@@ -700,10 +697,9 @@
           style: "colon",
           header: function (d, o) {
             return [
-              "*" + o.brand + "*",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.brand + " (" + o.areaTag + ")",
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               "Billing Company : " + o.companyLegalUpper,
               o.billingEmail,
               "",
@@ -750,14 +746,14 @@
             return [
               "*NEW ORDER*",
               "OUTLET : " + o.shortName,
+              o.brand + " (" + o.areaTag + ")",
+              o.companyUpper,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              o.invoiceEmail,
+              "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
-              "*" + o.brandUpper + "*",
-              o.companyUpper,
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
-              o.invoiceEmail,
               ""
             ];
           },
@@ -781,9 +777,8 @@
             return [
               "NEW ORDER",
               "",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               "Invoice to: " + o.companyLegal,
               "License no.: " + o.licenseNo,
               "",
@@ -807,9 +802,9 @@
             return [
               "*NEW ORDER *", "",
               "OUTLET : " + o.nameUpper,
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
               ""
@@ -836,9 +831,9 @@
               "*NEW ORDER*",
               "",
               "OUTLET = *" + o.name + "*",
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
               "Date: " + d.dmy,
               "Day: " + d.dayLong,
               "",
@@ -859,13 +854,12 @@
           style: "equals",
           header: function (d, o) {
             return [
-              "*Nasi Lemak Taliwang*",
+              o.brand + " (" + o.areaTag + ")",
               "",
               "*NEW ORDER*",
               "OUTLET - " + o.nameUpper,
-              o.street,
-              o.unitBuilding,
-              o.cityPostcode,
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
               "",
               "",
               "Date: " + d.dmy,
