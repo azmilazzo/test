@@ -386,6 +386,7 @@
         {
           id: "plantation-plaza",
           name: "Plantation Plaza",              // Sambal header: *Plantation Plaza*
+          areaTag: "Tengah",                     // Cleaning header: Nasi Lemak Ayam Taliwang (Tengah)
           nameUpper: "PLANTATION PLAZA",         // Otah / Plastic / Eggs: OUTLET - PLANTATION PLAZA
           shortName: "Plantation",               // Indomie: OUTLET : Plantation
           brand: "Nasi Lemak Ayam Taliwang",
@@ -417,6 +418,7 @@
         {
           id: "ang-mo-kio",
           name: "Ang Mo Kio",
+          areaTag: "Ang Mo Kio",
           nameUpper: "ANG MO KIO",
           shortName: "Ang Mo Kio",
           brand: "Nasi Lemak Ayam Taliwang",
@@ -463,11 +465,13 @@
           style: "numbered",
           header: function (d, o) {
             return [
-              "*NEW ORDER*", "", "Address",
+              "*NEW ORDER*", "",
               "*" + o.brand + "*",
               o.companyShort,
-              o.fullAddress,
-              o.invoiceEmail, "", "DATE :" + d.dmy, "DAY :" + d.dayLong, "", "*ITEMS*"
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
+              o.invoiceEmail, "", "Date: " + d.dmy, "Day: " + d.dayLong, "", "*ITEMS*"
             ];
           },
           line: function (item, qty, idx) {
@@ -546,7 +550,7 @@
           sub: "Frozen otah",
           style: "dash",
           header: function (d, o) {
-            return ["*NEW ORDER*", "OUTLET - " + o.nameUpper, "ADDRESS - " + o.addressUpper, "DATE - " + d.dmyShort, "DAY - " + d.dayLong, ""];
+            return ["*NEW ORDER*", "OUTLET - " + o.nameUpper, o.street, o.unitBuilding, o.cityPostcode, "Date: " + d.dmy, "Day: " + d.dayLong, ""];
           },
           line: function (item, qty) {
             return item.name + " - " + qty + (item.unit ? item.unit : "");
@@ -563,11 +567,11 @@
           header: function (d, o) {
             return [
               "*" + o.name + "*",
-              o.streetUpper,
-              o.unitBuildingUpper,
-              o.cityPostcodeUpper,
-              "*" + d.dmy + "*",
-              "DAY-" + d.dayLong,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               ""
             ];
           },
@@ -608,14 +612,15 @@
           header: function (d, o) {
             return [
               "*NEW ORDER*", "",
-              "ADRESS",
               "*" + o.brandUpper + "*",
-              o.companyUpper
-            ].concat(o.addressWrapped, [
-              "DATE= *" + d.dmy + "*",
-              "DAY= *" + d.dayLong + "*",
+              o.companyUpper,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               ""
-            ]);
+            ];
           },
           line: function (item, qty, idx) {
             return (idx + 1) + ". " + item.name + " = " + qty + (item.unit ? " " + item.unit : "");
@@ -637,13 +642,15 @@
             return [
               "*NEW ORDER*",
               "OUTLET - *" + o.nameUpper + "*",
-              "ADDRESS - " + o.fullAddress,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
               "",
               "Billing Company : " + o.companyLegalUpper,
               o.billingEmail,
               "",
-              "DATE: " + d.dmy,
-              "DAY: " + d.dayShort,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               ""
             ];
           },
@@ -696,12 +703,12 @@
               "*" + o.brand + "*",
               o.street,
               o.unitBuilding,
-              o.cityPostcode + ".",
+              o.cityPostcode,
               "Billing Company : " + o.companyLegalUpper,
               o.billingEmail,
               "",
-              "Date:" + d.dmy,
-              "Day:" + d.dayLong,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               ""
             ];
           },
@@ -743,14 +750,16 @@
             return [
               "*NEW ORDER*",
               "OUTLET : " + o.shortName,
-              "DATE : " + d.dmyShort,
-              "DAY : " + d.dayLong,
-              "ADDRESS : *" + o.brandUpper + "*",
-              o.companyUpper
-            ].concat(o.addressWrapped, [
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
+              "*" + o.brandUpper + "*",
+              o.companyUpper,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
               o.invoiceEmail,
               ""
-            ]);
+            ];
           },
           line: function (item, qty) {
             return item.name + " = " + qty + (item.unit ? " " + item.unit : "");
@@ -772,13 +781,14 @@
             return [
               "NEW ORDER",
               "",
-              "ADDRESS",
-              o.addressOneLine,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
               "Invoice to: " + o.companyLegal,
               "License no.: " + o.licenseNo,
               "",
-              "DATE :" + d.dmy,
-              "DAY :" + d.dayLong
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong
             ];
           },
           line: function (item, qty) {
@@ -797,9 +807,11 @@
             return [
               "*NEW ORDER *", "",
               "OUTLET : " + o.nameUpper,
-              "ADDRESS : " + o.addressUpper,
-              "DATE: " + d.dmyShort,
-              "DAY: " + d.dayLong,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               ""
             ];
           },
@@ -824,9 +836,11 @@
               "*NEW ORDER*",
               "",
               "OUTLET = *" + o.name + "*",
-              "ADDRESS = " + o.fullAddress,
-              "DATE =" + d.dmyNoPad,
-              "DAY =" + d.dayLong,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
               "",
               ""
             ];
@@ -849,10 +863,12 @@
               "",
               "*NEW ORDER*",
               "OUTLET - " + o.nameUpper,
-              "ADRESS :" + o.drinksAddressUpper,
+              o.street,
+              o.unitBuilding,
+              o.cityPostcode,
               "",
               "",
-              "Date: " + d.dmyShort,
+              "Date: " + d.dmy,
               "Day: " + d.dayLong,
               ""
             ];
@@ -865,6 +881,35 @@
             { name: "Green Tea", unit: "" },
             { name: "Chrysanthemum Tea", unit: "" },
             { name: "Lemon Tea", unit: "" }
+          ]
+        },
+        {
+          id: "cleaning",
+          name: "Cleaning",
+          sub: "Cleaning supplies",
+          style: "colon",
+          header: function (d, o) {
+            return [
+              o.brand + " (" + o.areaTag + ")",
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
+              ""
+            ];
+          },
+          footer: function () {
+            return [" ̶ ̶ ̶ ̶ ̶ ̶"];
+          },
+          line: function (item, qty) {
+            return item.name + ": " + qty;
+          },
+          items: [
+            { name: "Dishwashing liquid", unit: "" },
+            { name: "Floor Cleaner", unit: "" },
+            { name: "Hand Soap", unit: "" },
+            { name: "Bleach", unit: "" }
           ]
         }
       ];
