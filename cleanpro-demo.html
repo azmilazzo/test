@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CleanPro Demo — A.W. CleanPro Services</title>
+<style>
+  /* ============ Palette & base ============ */
+  :root{
+    --navy:#0A192F; --navy-2:#10263f; --teal:#0e7c6b; --teal-dark:#0a5f52; --teal-soft:#e3f2ef;
+    --bg:#f3f6f6; --card:#ffffff; --ink:#17242e; --muted:#5b6b76; --line:#dce5e3;
+    --amber-bg:#fff3d6; --amber-ink:#7a5200; --amber-line:#e8c96a;
+    --danger:#b3261e; --danger-bg:#fdecea; --ok:#0e7c6b;
+    --shadow:0 1px 3px rgba(10,25,47,.08),0 4px 14px rgba(10,25,47,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1220; --card:#12233d; --ink:#e8eef4; --muted:#9db0bf; --line:#24344d;
+      --teal-soft:#123a34; --amber-bg:#3a2f10; --amber-ink:#ffd97a; --amber-line:#6b5a1e;
+      --danger-bg:#3d1a17; --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.45}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+  input[type="checkbox"],input[type="radio"]{width:22px;height:22px;accent-color:var(--teal);flex:none}
+  h1,h2,h3{margin:0;line-height:1.2}
+  p{margin:0}
+  a{color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ a{color:#4fc3ae} }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+
+  /* ============ Demo banner & header ============ */
+  .demo-banner{background:var(--amber-bg);color:var(--amber-ink);border-bottom:2px solid var(--amber-line);
+    text-align:center;font-weight:700;font-size:.92rem;padding:10px 14px}
+  .demo-banner small{display:block;font-weight:500;font-size:.8rem;margin-top:2px}
+  .brandbar{background:var(--navy);color:#fff;padding:16px 0 14px}
+  .brandbar .wrap{padding-bottom:0}
+  .brand-name{font-size:1.3rem;font-weight:800;letter-spacing:.2px}
+  .brand-name span{color:#3ec6ae}
+  .brand-sub{color:#a9bccf;font-size:.85rem;margin-top:2px}
+  .view-switch{display:flex;gap:6px;background:var(--navy-2);border:1px solid #24405f;border-radius:12px;padding:5px;margin-top:14px}
+  .view-switch button{flex:1;border:0;border-radius:8px;background:transparent;color:#c8d6e4;
+    font-size:1rem;font-weight:700;padding:10px;cursor:pointer;min-height:44px}
+  .view-switch button.active{background:var(--teal);color:#fff}
+
+  /* ============ Generic components ============ */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+    border-radius:10px;font-size:1rem;font-weight:700;padding:12px 18px;min-height:48px;text-decoration:none}
+  .btn-primary{background:var(--teal);color:#fff;width:100%}
+  .btn-primary:active{background:var(--teal-dark)}
+  .btn-ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--teal)}
+  @media (prefers-color-scheme: dark){ .btn-ghost{color:#4fc3ae;border-color:#4fc3ae} }
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-danger-ghost{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+  .btn-small{min-height:40px;padding:8px 14px;font-size:.9rem;width:auto}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;margin-top:16px}
+  .btn-row .btn{flex:1}
+  .back-link{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--teal-dark);
+    font-size:.95rem;font-weight:700;cursor:pointer;padding:8px 4px;min-height:44px}
+  @media (prefers-color-scheme: dark){ .back-link{color:#4fc3ae} }
+  .section-title{font-size:1.25rem;font-weight:800;margin:22px 0 6px}
+  .section-sub{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+  .field input[type="text"],.field input[type="tel"],.field input[type="email"],.field input[type="number"],
+  .field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;
+    font-size:1rem;background:var(--card);color:var(--ink);min-height:48px}
+  .field textarea{min-height:84px;resize:vertical}
+  .field .err{color:var(--danger);font-size:.85rem;font-weight:600;margin-top:4px;display:none}
+  .field.invalid input,.field.invalid textarea{border-color:var(--danger)}
+  .field.invalid .err{display:block}
+  .check-row{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--line);
+    border-radius:12px;margin-bottom:10px;cursor:pointer;min-height:56px;background:var(--card)}
+  .check-row input{margin:0}
+  .check-row .grow{flex:1}
+  .check-row .price{font-weight:800;color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .check-row .price{color:#4fc3ae} }
+  .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.3px}
+  .pill-fixed{background:var(--teal-soft);color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .pill-fixed{color:#4fc3ae} }
+  .pill-quote{background:#fdf0dc;color:#8a5a00}
+  @media (prefers-color-scheme: dark){ .pill-quote{background:#3a2f10;color:#ffd97a} }
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;background:var(--navy);color:#fff;
+    padding:12px 18px;border-radius:10px;font-weight:600;font-size:.95rem;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
+  .toast.show{opacity:1}
+  .hidden{display:none !important}
+
+  /* Status colours */
+  .st-PendingPayment{background:#fdf0dc;color:#8a5a00}
+  .st-Confirmed{background:var(--teal-soft);color:var(--teal-dark)}
+  .st-CleanerAssigned{background:#dcebfb;color:#17548f}
+  .st-InProgress{background:#fde3c8;color:#8a4a00}
+  .st-Completed{background:#d9f0dc;color:#1c6b2a}
+  .st-Cancelled{background:#f3d9d7;color:#8f231c}
+  .st-Rescheduled{background:#eee3f7;color:#5b2d8e}
+  @media (prefers-color-scheme: dark){
+    .st-PendingPayment{background:#3a2f10;color:#ffd97a}.st-Confirmed{color:#4fc3ae}
+    .st-CleanerAssigned{background:#173a5c;color:#8ec2f5}.st-InProgress{background:#45300f;color:#ffb46a}
+    .st-Completed{background:#14381c;color:#7ed491}.st-Cancelled{background:#3d1a17;color:#f0938a}
+    .st-Rescheduled{background:#2c1c44;color:#c4a3ee}
+  }
+
+  /* ============ Customer: sub-nav & steps ============ */
+  .subnav{display:flex;gap:8px;margin:18px 0 4px}
+  .subnav button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+    font-size:.98rem;font-weight:700;padding:11px;cursor:pointer;min-height:48px}
+  .subnav button.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .subnav button.active{color:#4fc3ae} }
+  .steps{display:flex;gap:4px;margin:16px 0 4px}
+  .steps .step{flex:1;text-align:center;font-size:.68rem;font-weight:700;color:var(--muted);padding-top:8px;position:relative}
+  .steps .step::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;border-radius:3px;background:var(--line)}
+  .steps .step.on{color:var(--teal-dark)}
+  .steps .step.on::before{background:var(--teal)}
+  @media (prefers-color-scheme: dark){ .steps .step.on{color:#4fc3ae} }
+
+  /* ============ Services grid ============ */
+  .svc-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+  @media (min-width:640px){ .svc-grid{grid-template-columns:1fr 1fr} }
+  .svc-card{text-align:left;width:100%;cursor:pointer;display:flex;gap:14px;align-items:flex-start}
+  .svc-badge{flex:none;width:52px;height:52px;border-radius:12px;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center}
+  .svc-badge svg{width:28px;height:28px}
+  .svc-card h3{font-size:1.05rem;margin-bottom:3px}
+  .svc-card p{color:var(--muted);font-size:.88rem}
+  .svc-card .from{font-weight:800;color:var(--teal-dark);margin-top:6px;font-size:.95rem}
+  @media (prefers-color-scheme: dark){ .svc-card .from{color:#4fc3ae} }
+
+  /* ============ Date & time picker ============ */
+  .date-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+  @media (min-width:640px){ .date-grid{grid-template-columns:repeat(7,1fr)} }
+  .date-chip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 2px;text-align:center;
+    cursor:pointer;min-height:64px;color:var(--ink)}
+  .date-chip .dow{font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
+  .date-chip .dnum{font-size:1.15rem;font-weight:800;line-height:1.15}
+  .date-chip .dmon{font-size:.72rem;color:var(--muted)}
+  .date-chip.sel{border-color:var(--teal);background:var(--teal-soft)}
+  .date-chip.sel .dow,.date-chip.sel .dmon{color:var(--teal-dark)}
+  .slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media (min-width:640px){ .slot-grid{grid-template-columns:repeat(3,1fr)} }
+  .slot{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px;text-align:center;
+    font-weight:700;cursor:pointer;min-height:52px;color:var(--ink);font-size:1rem}
+  .slot.sel{border-color:var(--teal);background:var(--teal);color:#fff}
+  .slot.booked{opacity:.45;text-decoration:line-through;cursor:not-allowed;background:var(--bg)}
+  .slot small{display:block;font-weight:600;font-size:.72rem;text-decoration:none}
+
+  /* ============ Sticky total bar ============ */
+  .total-bar{position:sticky;bottom:12px;z-index:20;background:var(--navy);color:#fff;border-radius:14px;
+    padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);margin-top:16px}
+  .total-bar .t-label{font-size:.82rem;color:#a9bccf}
+  .total-bar .t-amt{font-size:1.3rem;font-weight:800}
+  .total-bar .btn{flex:1;background:var(--teal);color:#fff}
+
+  /* ============ Review / summary ============ */
+  .sum-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.96rem}
+  .sum-row:last-child{border-bottom:0}
+  .sum-row .k{color:var(--muted);flex:none}
+  .sum-row .v{text-align:right;font-weight:600}
+  .sum-row .v a{font-size:.85rem;font-weight:700;margin-left:8px}
+  .sum-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;padding-top:12px}
+  .edit-link{background:none;border:0;color:var(--teal-dark);font-weight:700;cursor:pointer;font-size:.85rem;padding:6px;min-height:36px}
+  @media (prefers-color-scheme: dark){ .edit-link{color:#4fc3ae} }
+
+  /* ============ Payment ============ */
+  .pay-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .pay-tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+    font-weight:800;font-size:1rem;padding:12px;cursor:pointer;min-height:50px}
+  .pay-tabs button.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .pay-tabs button.active{color:#4fc3ae} }
+  .qr-box{text-align:center;padding:8px 0 4px}
+  .qr-box canvas{width:196px;height:196px;image-rendering:pixelated;border:10px solid #fff;border-radius:8px;background:#fff}
+  .qr-note{font-size:.82rem;color:var(--muted);margin-top:8px;font-weight:600}
+  .pay-error{background:var(--danger-bg);border:1.5px solid var(--danger);color:var(--danger);border-radius:12px;
+    padding:14px;font-weight:600;margin-bottom:14px}
+  .mock-tag{display:inline-block;background:var(--amber-bg);color:var(--amber-ink);border:1px solid var(--amber-line);
+    font-size:.75rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .fail-link{display:block;text-align:center;margin-top:14px;background:none;border:0;width:100%;color:var(--danger);
+    font-weight:700;cursor:pointer;font-size:.92rem;padding:10px;min-height:44px;text-decoration:underline}
+
+  /* ============ Confirmation & invoice ============ */
+  .confirm-hero{text-align:center;padding:10px 0 4px}
+  .confirm-hero .tick{width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;margin:0 auto 10px;
+    display:flex;align-items:center;justify-content:center}
+  .confirm-hero .tick svg{width:34px;height:34px}
+  .ref-big{font-size:1.35rem;font-weight:800;color:var(--navy);letter-spacing:.4px}
+  @media (prefers-color-scheme: dark){ .ref-big{color:#fff} }
+  .invoice{position:relative;border:2px solid var(--navy);border-radius:12px;padding:18px;margin-top:16px;background:var(--card);overflow:hidden}
+  @media (prefers-color-scheme: dark){ .invoice{border-color:#4fc3ae} }
+  .invoice h3{font-size:1.05rem}
+  .invoice .inv-head{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+  .paid-stamp{position:absolute;top:52px;right:14px;transform:rotate(12deg);border:3px solid var(--teal);color:var(--teal);
+    font-weight:900;font-size:1.15rem;padding:2px 14px;border-radius:8px;letter-spacing:2px;background:rgba(255,255,255,.75)}
+  @media (prefers-color-scheme: dark){ .paid-stamp{background:rgba(11,18,32,.6)} }
+
+  /* ============ My bookings ============ */
+  .bk-card{margin-bottom:12px}
+  .bk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .bk-top h3{font-size:1.02rem}
+  .bk-meta{color:var(--muted);font-size:.88rem;margin-top:3px}
+  .bk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stars{display:flex;gap:4px;margin:8px 0}
+  .stars button{background:none;border:0;font-size:1.7rem;line-height:1;cursor:pointer;color:#c9d4d2;padding:4px;min-height:44px;min-width:44px}
+  .stars button.lit{color:#e8a100}
+  .fb-done{background:var(--teal-soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:10px}
+  .empty-note{color:var(--muted);text-align:center;padding:26px 10px;font-size:.95rem}
+
+  /* ============ Admin ============ */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  @media (min-width:640px){ .stat-grid{grid-template-columns:repeat(4,1fr)} }
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .stat .num{font-size:1.6rem;font-weight:800;color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .stat .num{color:#fff} }
+  .stat .lbl{color:var(--muted);font-size:.82rem;font-weight:600}
+  .cal-grid{display:grid;grid-template-columns:1fr;gap:8px}
+  @media (min-width:760px){ .cal-grid{grid-template-columns:repeat(7,1fr)} }
+  .cal-day{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);min-height:74px}
+  .cal-day .cal-head{font-weight:800;font-size:.85rem;display:flex;justify-content:space-between}
+  .cal-day .cal-head .cnt{background:var(--navy);color:#fff;border-radius:999px;font-size:.72rem;padding:1px 8px}
+  .cal-item{font-size:.78rem;margin-top:6px;padding:5px 7px;border-radius:7px;font-weight:600}
+  .cal-none{color:var(--muted);font-size:.8rem;margin-top:6px}
+  .admin-bk{margin-bottom:12px}
+  .admin-bk select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:.95rem;
+    background:var(--card);color:var(--ink);min-height:46px}
+  .admin-bk .ctl-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  @media (min-width:640px){ .admin-bk .ctl-grid{grid-template-columns:1fr 1fr} }
+  .admin-bk .ctl label{font-size:.78rem;font-weight:800;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+  .price-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .price-row:last-child{border-bottom:0}
+  .price-row .grow{flex:1;font-size:.95rem}
+  .price-row input{width:96px;border:1.5px solid var(--line);border-radius:9px;padding:9px;font-size:1rem;
+    background:var(--card);color:var(--ink);min-height:44px;text-align:right}
+  .quote-card{margin-bottom:12px}
+  .admin-note{font-size:.85rem;color:var(--muted);margin-top:6px}
+
+  /* ============ Print: invoice only ============ */
+  @media print{
+    body{background:#fff}
+    body *{visibility:hidden}
+    #invoiceArea,#invoiceArea *{visibility:visible}
+    #invoiceArea{position:absolute;top:0;left:0;right:0}
+    .demo-banner,.brandbar{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= Demo banner ================= -->
+<div class="demo-banner no-print">
+  DEMO — no real payment, no real booking
+  <small>This is a clickable prototype of the A.W. CleanPro Services web app. Everything is stored only in this browser.</small>
+</div>
+
+<!-- ================= Brand bar + view switcher ================= -->
+<header class="brandbar no-print">
+  <div class="wrap">
+    <div class="brand-name">A.W. <span>CleanPro</span> Services</div>
+    <div class="brand-sub">Professional cleaning — homes, offices &amp; retail</div>
+    <div class="view-switch" role="tablist" aria-label="Switch view">
+      <button id="tabCustomer" class="active" onclick="switchView('customer')">Customer</button>
+      <button id="tabAdmin" onclick="switchView('admin')">Admin</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============================================================ -->
+  <!-- ======================= CUSTOMER VIEW ====================== -->
+  <!-- ============================================================ -->
+  <div id="viewCustomer">
+
+    <nav class="subnav no-print" aria-label="Customer sections">
+      <button id="subBook" class="active" onclick="showCustomerSection('book')">Book a cleaning</button>
+      <button id="subMine" onclick="showCustomerSection('mine')">My bookings</button>
+    </nav>
+
+    <!-- ---------- Screen: home / services ---------- -->
+    <section id="screen-home">
+      <h2 class="section-title">What do you need cleaned?</h2>
+      <p class="section-sub">Fixed-price services book instantly. Office and retail cleaning is quoted per premises.</p>
+      <div class="svc-grid" id="svcGrid"></div>
+    </section>
+
+    <!-- ---------- Screen: quotation form ---------- -->
+    <section id="screen-quote" class="hidden">
+      <button class="back-link" onclick="goHome()">&#8592; All services</button>
+      <h2 class="section-title" id="quoteTitle">Request a quotation</h2>
+      <p class="section-sub">Tell us about the premises and we will reply with a price. No payment is taken for quotations.</p>
+      <div class="card">
+        <div class="field"><label for="qCompany">Company name</label>
+          <input type="text" id="qCompany" placeholder="e.g. Kopi House Pte Ltd" autocomplete="organization">
+          <div class="err">Please enter the company name.</div></div>
+        <div class="field"><label for="qPremises">Premises type</label>
+          <select id="qPremises"><option>Office</option><option>Retail shop</option><option>F&amp;B / Restaurant</option><option>Café</option><option>Other commercial</option></select></div>
+        <div class="field"><label for="qSize">Premises size</label>
+          <input type="text" id="qSize" placeholder="e.g. 1,200 sq ft">
+          <div class="err">Please enter the premises size.</div></div>
+        <div class="field"><label for="qFreq">Frequency</label>
+          <select id="qFreq"><option>One-off</option><option>Weekly</option><option>Twice a week</option><option>Daily</option><option>Monthly</option></select></div>
+        <div class="field"><label for="qContact">Contact person</label>
+          <input type="text" id="qContact" placeholder="Your name" autocomplete="name">
+          <div class="err">Please enter a contact person.</div></div>
+        <div class="field"><label for="qPhone">Mobile / email</label>
+          <input type="text" id="qPhone" placeholder="e.g. 9123 4567">
+          <div class="err">Please enter a mobile number or email so we can reply.</div></div>
+        <button class="btn btn-primary" onclick="submitQuote()">Send quotation request</button>
+      </div>
+    </section>
+
+    <!-- ---------- Screen: quotation received ---------- -->
+    <section id="screen-quote-done" class="hidden">
+      <div class="confirm-hero">
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h2 class="section-title">Request received</h2>
+        <p class="section-sub">Our team will review your premises details and reply with a quotation within one working day. You can see it appear in the Admin view under Quotations.</p>
+      </div>
+      <button class="btn btn-primary" onclick="goHome()">Back to services</button>
+    </section>
+
+    <!-- ---------- Screen: package & add-ons ---------- -->
+    <section id="screen-package" class="hidden">
+      <button class="back-link" onclick="goHome()">&#8592; All services</button>
+      <div class="steps" id="steps1"></div>
+      <h2 class="section-title" id="pkgServiceName">Service</h2>
+      <p class="section-sub" id="pkgServiceDesc"></p>
+      <h3 style="margin:14px 0 10px">Choose your home size</h3>
+      <div id="pkgList"></div>
+      <h3 style="margin:20px 0 10px">Add-ons</h3>
+      <div id="addonList"></div>
+      <div class="total-bar">
+        <div><div class="t-label">Total so far</div><div class="t-amt" id="pkgTotal">S$0</div></div>
+        <button class="btn" id="pkgContinue" onclick="gotoDatetime()">Continue</button>
+      </div>
+    </section>
+
+    <!-- ---------- Screen: date & time ---------- -->
+    <section id="screen-datetime" class="hidden">
+      <button class="back-link" onclick="showScreen('package')">&#8592; Package &amp; add-ons</button>
+      <div class="steps" id="steps2"></div>
+      <h2 class="section-title">Pick a date &amp; time</h2>
+      <p class="section-sub">Next 14 days. Slots shown as booked are already taken.</p>
+      <h3 style="margin:12px 0 10px">Date</h3>
+      <div class="date-grid" id="dateGrid"></div>
+      <h3 style="margin:6px 0 10px">Time</h3>
+      <div class="slot-grid" id="slotGrid"></div>
+      <div class="total-bar">
+        <div><div class="t-label">Total</div><div class="t-amt" id="dtTotal">S$0</div></div>
+        <button class="btn" id="dtContinue" onclick="gotoDetails()">Continue</button>
+      </div>
+    </section>
+
+    <!-- ---------- Screen: your details ---------- -->
+    <section id="screen-details" class="hidden">
+      <button class="back-link" onclick="showScreen('datetime')">&#8592; Date &amp; time</button>
+      <div class="steps" id="steps3"></div>
+      <h2 class="section-title">Your details</h2>
+      <p class="section-sub">Guest checkout — no account needed.</p>
+      <div class="card">
+        <div class="field" id="fName"><label for="dName">Full name *</label>
+          <input type="text" id="dName" placeholder="e.g. Nurul Aini" autocomplete="name">
+          <div class="err">Please enter your name.</div></div>
+        <div class="field" id="fMobile"><label for="dMobile">Mobile number *</label>
+          <input type="tel" id="dMobile" placeholder="e.g. 9123 4567" autocomplete="tel">
+          <div class="err">Please enter your mobile number.</div></div>
+        <div class="field"><label for="dEmail">Email (for invoice)</label>
+          <input type="email" id="dEmail" placeholder="e.g. name@email.com" autocomplete="email"></div>
+        <div class="field" id="fAddress"><label for="dAddress">Cleaning address *</label>
+          <textarea id="dAddress" placeholder="Blk, street, unit, postal code"></textarea>
+          <div class="err">Please enter the cleaning address.</div></div>
+        <div class="field"><label for="dPropsize">Property size</label>
+          <input type="text" id="dPropsize" placeholder="e.g. 3-bedroom HDB, 990 sq ft"></div>
+        <div class="field"><label for="dRequests">Special requests</label>
+          <textarea id="dRequests" placeholder="e.g. Two cats at home, please bring pet-safe products"></textarea></div>
+        <label class="check-row" for="dAccount">
+          <input type="checkbox" id="dAccount">
+          <span class="grow"><strong>Create an account</strong><br>
+          <span style="color:var(--muted);font-size:.88rem">Save my details on this device for faster booking next time.</span></span>
+        </label>
+        <button class="btn btn-primary" onclick="gotoReview()">Review booking</button>
+      </div>
+    </section>
+
+    <!-- ---------- Screen: review ---------- -->
+    <section id="screen-review" class="hidden">
+      <button class="back-link" onclick="showScreen('details')">&#8592; Your details</button>
+      <div class="steps" id="steps4"></div>
+      <h2 class="section-title">Review your booking</h2>
+      <p class="section-sub">Check everything before payment.</p>
+      <div class="card" id="reviewCard"></div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="gotoPayment()">Proceed to payment</button>
+    </section>
+
+    <!-- ---------- Screen: payment (mock) ---------- -->
+    <section id="screen-payment" class="hidden">
+      <button class="back-link" onclick="showScreen('review')">&#8592; Review</button>
+      <div class="steps" id="steps5"></div>
+      <h2 class="section-title">Payment</h2>
+      <span class="mock-tag">MOCK PAYMENT — DEMO ONLY</span>
+      <p class="section-sub">Amount due: <strong id="payAmount">S$0</strong>. Nothing is charged in this demo.</p>
+      <div id="payError" class="pay-error hidden"></div>
+      <div class="pay-tabs">
+        <button id="payTabNow" class="active" onclick="setPayMethod('paynow')">PayNow</button>
+        <button id="payTabCard" onclick="setPayMethod('card')">Card</button>
+      </div>
+      <div class="card" id="payNowBox">
+        <div class="qr-box">
+          <canvas id="qrCanvas" width="21" height="21" aria-label="Decorative demo QR pattern"></canvas>
+          <div class="qr-note">Demo QR — decorative pattern only. No payment is taken.</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="paySuccess('PayNow')">Simulate successful PayNow payment</button>
+      </div>
+      <div class="card hidden" id="payCardBox">
+        <div class="field"><label for="cNum">Card number</label>
+          <input type="text" id="cNum" value="4242 4242 4242 4242" inputmode="numeric"></div>
+        <div style="display:flex;gap:10px">
+          <div class="field" style="flex:1"><label for="cExp">Expiry</label>
+            <input type="text" id="cExp" value="12/28"></div>
+          <div class="field" style="flex:1"><label for="cCvv">CVV</label>
+            <input type="text" id="cCvv" value="123" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label for="cName">Name on card</label>
+          <input type="text" id="cName" value="DEMO CUSTOMER"></div>
+        <p class="admin-note">Test card prefilled — no real card is charged.</p>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="paySuccess('Card')">Pay <span id="cardPayAmt"></span></button>
+      </div>
+      <button class="fail-link" onclick="payFail()">Simulate a failed payment (demo)</button>
+    </section>
+
+    <!-- ---------- Screen: confirmation + invoice ---------- -->
+    <section id="screen-confirm" class="hidden">
+      <div class="confirm-hero">
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h2 class="section-title">Booking confirmed</h2>
+        <p class="section-sub">A confirmation has been saved to My bookings. Your reference:</p>
+        <div class="ref-big" id="cfRef">CP-00000000-0000</div>
+      </div>
+      <div class="card" id="cfSummary" style="margin-top:14px"></div>
+      <div id="invoiceArea">
+        <div class="invoice">
+          <div class="paid-stamp">PAID</div>
+          <div class="inv-head">
+            <div><h3>A.W. CleanPro Services Pte Ltd</h3>
+            <p style="color:var(--muted);font-size:.85rem">Invoice <strong id="invNo">INV-2026-0000</strong></p></div>
+            <div style="text-align:right;font-size:.85rem;color:var(--muted)">Demo invoice<br>Not a real tax invoice</div>
+          </div>
+          <div id="invBody"></div>
+        </div>
+      </div>
+      <div class="btn-row no-print">
+        <button class="btn btn-ghost" onclick="downloadInvoice()">Save invoice file</button>
+        <button class="btn btn-primary" style="flex:1.4" onclick="showCustomerSection('mine')">View my bookings</button>
+      </div>
+    </section>
+
+    <!-- ---------- Screen: my bookings ---------- -->
+    <section id="screen-mine" class="hidden">
+      <h2 class="section-title">My bookings</h2>
+      <p class="section-sub">Bookings made in this demo, plus seeded examples. Status changes made in the Admin view show up here too.</p>
+      <div id="myList"></div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ======================== ADMIN VIEW ======================== -->
+  <!-- ============================================================ -->
+  <div id="viewAdmin" class="hidden">
+    <h2 class="section-title">Admin dashboard</h2>
+    <p class="section-sub">Live over the same demo data as the customer view — book as a customer, then watch it appear here.</p>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="num" id="statToday">0</div><div class="lbl">Bookings today</div></div>
+      <div class="stat"><div class="num" id="statWeek">0</div><div class="lbl">Bookings next 7 days</div></div>
+      <div class="stat"><div class="num" id="statRevenue">S$0</div><div class="lbl">Revenue next 7 days (paid / active)</div></div>
+      <div class="stat"><div class="num" id="statQuotes">0</div><div class="lbl">Pending quotations</div></div>
+    </div>
+
+    <h3 class="section-title" style="font-size:1.1rem">Next 7 days</h3>
+    <div class="cal-grid" id="calGrid"></div>
+
+    <h3 class="section-title" style="font-size:1.1rem">All bookings</h3>
+    <p class="section-sub">Change a status or assign a cleaner — the customer&rsquo;s My bookings updates immediately.</p>
+    <div id="adminList"></div>
+
+    <h3 class="section-title" style="font-size:1.1rem">Quotation requests</h3>
+    <div id="quoteList"></div>
+
+    <h3 class="section-title" style="font-size:1.1rem">Services &amp; pricing</h3>
+    <p class="section-sub">Edit a price and save — the customer booking flow uses the new price straight away.</p>
+    <div class="card" id="priceEditor"></div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="savePrices()">Save prices</button>
+
+    <h3 class="section-title" style="font-size:1.1rem">Demo controls</h3>
+    <div class="card">
+      <p style="font-size:.95rem">Restore the original seeded bookings, quotations and prices, and clear anything created during the demo.</p>
+      <button class="btn btn-danger-ghost" style="margin-top:12px" onclick="resetDemo()">Reset demo data</button>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   A.W. CleanPro Services — demo app
+   All state lives in localStorage under one key. No server calls.
+   ================================================================ */
+var LS_KEY = 'cleanpro_demo_v1';
+var CLEANERS = ['Mei','Raj','Siti','Ahmad','Grace'];
+var TIME_SLOTS = ['9:00 AM','11:00 AM','1:00 PM','3:00 PM','5:00 PM'];
+var STATUSES = ['Pending payment','Confirmed','Cleaner assigned','In progress','Completed','Cancelled','Rescheduled'];
+
+/* ---------- Default catalogue (prices editable in Admin) ---------- */
+function defaultServices(){
+  return [
+    { id:'regular', name:'Regular Home Cleaning', type:'fixed',
+      desc:'Routine upkeep for lived-in homes — kitchen, bathrooms, floors, dusting and tidying.',
+      packages:[ {id:'r1',label:'1-bedroom',price:70},{id:'r2',label:'2-bedroom',price:90},
+                 {id:'r3',label:'3-bedroom',price:120},{id:'r4',label:'4-bedroom',price:150},
+                 {id:'r5',label:'5-bedroom',price:180} ] },
+    { id:'deep', name:'Deep / Spring Cleaning', type:'fixed',
+      desc:'A thorough top-to-bottom clean — degreasing, descaling, skirting, fans and hard-to-reach spots.',
+      packages:[ {id:'d1',label:'1-bedroom',price:140},{id:'d2',label:'2-bedroom',price:180},
+                 {id:'d3',label:'3-bedroom',price:230},{id:'d4',label:'4-bedroom',price:280} ] },
+    { id:'move', name:'Move-in / Move-out Cleaning', type:'fixed',
+      desc:'Empty-home clean ready for handover or moving in — cabinets, appliances and floors detailed.',
+      packages:[ {id:'m1',label:'1-bedroom',price:160},{id:'m2',label:'2-bedroom',price:200},
+                 {id:'m3',label:'3-bedroom',price:260},{id:'m4',label:'4-bedroom',price:320} ] },
+    { id:'reno', name:'Post-Renovation Cleaning', type:'fixed',
+      desc:'Removes renovation dust, paint spots and debris residue. Priced by home size, from S$250.',
+      packages:[ {id:'p1',label:'1-bedroom',price:250},{id:'p2',label:'2-bedroom',price:300},
+                 {id:'p3',label:'3-bedroom',price:360},{id:'p4',label:'4-bedroom',price:430},
+                 {id:'p5',label:'5-bedroom',price:500} ] },
+    { id:'office', name:'Office Cleaning', type:'quote',
+      desc:'Regular or one-off cleaning for offices of any size, scheduled around your working hours.', packages:[] },
+    { id:'retail', name:'Retail & F&B Cleaning', type:'quote',
+      desc:'Shopfronts, cafés and restaurants — including grease-prone kitchen areas and closing-time cleans.', packages:[] }
+  ];
+}
+function defaultAddons(){
+  return [
+    { id:'fridge', label:'Inside fridge', price:25 },
+    { id:'oven', label:'Inside oven', price:25 },
+    { id:'windows', label:'Windows (interior)', price:30 },
+    { id:'laundry', label:'Laundry & fold', price:20 },
+    { id:'ironing', label:'Ironing (1 hr)', price:25 },
+    { id:'balcony', label:'Balcony deep clean', price:20 }
+  ];
+}
+
+/* ---------- Date helpers ---------- */
+function dISO(offset){ var d=new Date(); d.setDate(d.getDate()+offset); return toISO(d); }
+function toISO(d){ var m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2); return d.getFullYear()+'-'+m+'-'+day; }
+function fmtDate(iso){ if(!iso) return '—';
+  var d=new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function money(n){ return 'S$'+Number(n||0).toLocaleString('en-SG'); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function statusClass(s){ return 'st-'+String(s).replace(/\s+/g,''); }
+
+/* ---------- Seed data ---------- */
+function seedData(){
+  var services = defaultServices(), addons = defaultAddons();
+  function svc(id){ for(var i=0;i<services.length;i++) if(services[i].id===id) return services[i]; }
+  function pkg(sid,pid){ var s=svc(sid); for(var i=0;i<s.packages.length;i++) if(s.packages[i].id===pid) return s.packages[i]; }
+  function ao(ids){ return addons.filter(function(a){ return ids.indexOf(a.id)>=0; })
+    .map(function(a){ return {label:a.label,price:a.price}; }); }
+  function total(sid,pid,ids){ var t=pkg(sid,pid).price; ao(ids).forEach(function(a){ t+=a.price; }); return t; }
+  var y = new Date().getFullYear();
+  var bookings = [
+    { id:'seed1', ref:'CP-'+dISO(-1).replace(/-/g,'')+'-1042', invoice:'INV-'+y+'-1001',
+      customer:'Nur Aisyah', mobile:'9123 8841', email:'aisyah@email.com',
+      address:'Blk 213C Tengah Garden Walk, #08-15, Singapore 690213', propertySize:'3-bedroom HDB',
+      requests:'', serviceId:'regular', serviceName:'Regular Home Cleaning', pkgLabel:'3-bedroom',
+      pkgPrice:120, addons:ao(['laundry']), total:total('regular','r3',['laundry']),
+      date:dISO(-1), time:'9:00 AM', status:'Completed', paymentStatus:'Paid', paymentMethod:'PayNow',
+      cleaner:'Mei', rating:0, comment:'', createdAt:dISO(-3) },
+    { id:'seed2', ref:'CP-'+dISO(0).replace(/-/g,'')+'-2210', invoice:'INV-'+y+'-1002',
+      customer:'Tan Wei Jie', mobile:'9876 2210', email:'weijie.tan@email.com',
+      address:'Blk 127 Plantation Crescent, #03-02, Singapore 690127', propertySize:'4-bedroom HDB',
+      requests:'Focus on kitchen and bathrooms.', serviceId:'regular', serviceName:'Regular Home Cleaning',
+      pkgLabel:'4-bedroom', pkgPrice:150, addons:ao(['fridge','windows']), total:total('regular','r4',['fridge','windows']),
+      date:dISO(0), time:'9:00 AM', status:'Confirmed', paymentStatus:'Paid', paymentMethod:'Card',
+      cleaner:'', rating:0, comment:'', createdAt:dISO(-2) },
+    { id:'seed3', ref:'CP-'+dISO(1).replace(/-/g,'')+'-3377', invoice:'INV-'+y+'-1003',
+      customer:'Priya Nair', mobile:'9234 5571', email:'priya.nair@email.com',
+      address:'Blk 308C Punggol Walk, #11-42, Singapore 823308', propertySize:'2-bedroom condo',
+      requests:'', serviceId:'deep', serviceName:'Deep / Spring Cleaning', pkgLabel:'2-bedroom',
+      pkgPrice:180, addons:ao(['oven']), total:total('deep','d2',['oven']),
+      date:dISO(1), time:'11:00 AM', status:'Cleaner assigned', paymentStatus:'Paid', paymentMethod:'PayNow',
+      cleaner:'Raj', rating:0, comment:'', createdAt:dISO(-1) },
+    { id:'seed4', ref:'CP-'+dISO(2).replace(/-/g,'')+'-4090', invoice:'INV-'+y+'-1004',
+      customer:'Daniel Koh', mobile:'9001 4090', email:'daniel.koh@email.com',
+      address:'Blk 55 Commonwealth Drive, #06-09, Singapore 149598', propertySize:'3-bedroom condo',
+      requests:'Handover to landlord on the same day.', serviceId:'move', serviceName:'Move-in / Move-out Cleaning',
+      pkgLabel:'3-bedroom', pkgPrice:260, addons:[], total:total('move','m3',[]),
+      date:dISO(2), time:'1:00 PM', status:'Confirmed', paymentStatus:'Paid', paymentMethod:'Card',
+      cleaner:'', rating:0, comment:'', createdAt:dISO(-1) },
+    { id:'seed5', ref:'CP-'+dISO(3).replace(/-/g,'')+'-5188', invoice:'INV-'+y+'-1005',
+      customer:'Sarah Lim', mobile:'9655 5188', email:'sarah.lim@email.com',
+      address:'Blk 890B Tampines Ave 1, #02-33, Singapore 522890', propertySize:'4-bedroom HDB',
+      requests:'Renovation just completed — lots of dust.', serviceId:'reno', serviceName:'Post-Renovation Cleaning',
+      pkgLabel:'4-bedroom', pkgPrice:430, addons:ao(['balcony']), total:total('reno','p4',['balcony']),
+      date:dISO(3), time:'3:00 PM', status:'Pending payment', paymentStatus:'Pending', paymentMethod:'',
+      cleaner:'', rating:0, comment:'', createdAt:dISO(0) }
+  ];
+  var quotations = [
+    { id:'qseed1', serviceId:'office', serviceName:'Office Cleaning', company:'Brightpath Tuition Pte Ltd',
+      premises:'Office', size:'1,800 sq ft', frequency:'Weekly', contact:'Grace Ong', phone:'grace@brightpath.sg',
+      status:'Pending', createdAt:dISO(-1) }
+  ];
+  return { services:services, addons:addons, bookings:bookings, quotations:quotations,
+           account:null, seq:1006 };
+}
+
+/* ---------- Storage ---------- */
+var DB;
+function loadDB(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(raw){ DB = JSON.parse(raw); return; } }catch(e){}
+  DB = seedData(); saveDB();
+}
+function saveDB(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){} }
+function getService(id){ for(var i=0;i<DB.services.length;i++) if(DB.services[i].id===id) return DB.services[i]; return null; }
+function getAddon(id){ for(var i=0;i<DB.addons.length;i++) if(DB.addons[i].id===id) return DB.addons[i]; return null; }
+
+/* ---------- Toast ---------- */
+var toastTimer=null;
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600); }
+
+/* ================================================================
+   View switching & customer navigation
+   ================================================================ */
+var CUSTOMER_SCREENS = ['home','quote','quote-done','package','datetime','details','review','payment','confirm','mine'];
+function switchView(v){
+  document.getElementById('viewCustomer').classList.toggle('hidden', v!=='customer');
+  document.getElementById('viewAdmin').classList.toggle('hidden', v!=='admin');
+  document.getElementById('tabCustomer').classList.toggle('active', v==='customer');
+  document.getElementById('tabAdmin').classList.toggle('active', v==='admin');
+  if(v==='admin') renderAdmin();
+  window.scrollTo(0,0);
+}
+function showScreen(name){
+  CUSTOMER_SCREENS.forEach(function(s){
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+  });
+  document.getElementById('subBook').classList.toggle('active', name!=='mine');
+  document.getElementById('subMine').classList.toggle('active', name==='mine');
+  window.scrollTo(0,0);
+}
+function showCustomerSection(which){
+  if(which==='mine'){ renderMyBookings(); showScreen('mine'); }
+  else { goHome(); }
+}
+function goHome(){ renderServices(); showScreen('home'); }
+
+var STEP_LABELS = ['Package','Date & time','Details','Review','Payment'];
+function stepsHTML(active){
+  var h='';
+  STEP_LABELS.forEach(function(l,i){ h+='<div class="step'+(i<=active?' on':'')+'">'+(i+1)+'. '+l+'</div>'; });
+  return h;
+}
+function paintSteps(){
+  document.getElementById('steps1').innerHTML = stepsHTML(0);
+  document.getElementById('steps2').innerHTML = stepsHTML(1);
+  document.getElementById('steps3').innerHTML = stepsHTML(2);
+  document.getElementById('steps4').innerHTML = stepsHTML(3);
+  document.getElementById('steps5').innerHTML = stepsHTML(4);
+}
+
+/* ---------- Simple line icons (inline SVG, decorative) ---------- */
+function svcIcon(id){
+  var p = {
+    regular:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    deep:'<path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    move:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    reno:'<path d="M14.5 6.5a4 4 0 0 1 5.6-4.3L17 5.3l1.2 2.9 3.1.4a4 4 0 0 1-5.4 4.7L8 21.3a2 2 0 0 1-2.8 0l-2.4-2.4a2 2 0 0 1 0-2.8z"/>',
+    office:'<path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h2m-2 4h2m-2 4h2m5-4h2"/>',
+    retail:'<path d="M4 7l1.5-3h13L20 7M4 7h16v3a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-1-2zM5 12.5V20h14v-7.5M9.5 20v-4h5v4"/>'
+  }[id] || '';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+}
+
+/* ================================================================
+   Customer step 1 — services home
+   ================================================================ */
+function renderServices(){
+  var h='';
+  DB.services.forEach(function(s){
+    var priceLine = s.type==='fixed'
+      ? 'From '+money(Math.min.apply(null, s.packages.map(function(p){return p.price;})))
+      : 'Price on quotation';
+    h += '<button class="card svc-card" onclick="openService(\''+s.id+'\')">'
+      + '<span class="svc-badge">'+svcIcon(s.id)+'</span>'
+      + '<span style="flex:1"><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc)+'</p>'
+      + '<span class="from">'+priceLine+'</span> '
+      + (s.type==='fixed' ? '<span class="pill pill-fixed">INSTANT BOOKING</span>' : '<span class="pill pill-quote">QUOTATION</span>')
+      + '</span></button>';
+  });
+  document.getElementById('svcGrid').innerHTML = h;
+}
+
+var draft = null;         /* in-progress booking (this session only) */
+var quoteServiceId = null;
+
+function openService(id){
+  var s = getService(id);
+  if(s.type==='quote'){ quoteServiceId=id;
+    document.getElementById('quoteTitle').textContent = 'Request a quotation — '+s.name;
+    showScreen('quote'); return;
+  }
+  draft = { serviceId:id, pkgId:s.packages[0].id, addons:{}, date:null, time:null,
+            details:{ name:'', mobile:'', email:'', address:'', propsize:'', requests:'' } };
+  renderPackage(); paintSteps(); showScreen('package');
+}
+
+/* ---------- Quotation form ---------- */
+function markInvalid(id, bad){ document.querySelector('#'+id).closest('.field').classList.toggle('invalid', bad); return !bad; }
+function submitQuote(){
+  var company=document.getElementById('qCompany').value.trim(),
+      size=document.getElementById('qSize').value.trim(),
+      contact=document.getElementById('qContact').value.trim(),
+      phone=document.getElementById('qPhone').value.trim();
+  var ok = true;
+  ok = markInvalid('qCompany', !company) && ok;
+  ok = markInvalid('qSize', !size) && ok;
+  ok = markInvalid('qContact', !contact) && ok;
+  ok = markInvalid('qPhone', !phone) && ok;
+  if(!ok){ toast('Please fill in the highlighted fields.'); return; }
+  var s = getService(quoteServiceId);
+  DB.quotations.push({ id:'q'+Date.now(), serviceId:quoteServiceId, serviceName:s.name,
+    company:company, premises:document.getElementById('qPremises').value, size:size,
+    frequency:document.getElementById('qFreq').value, contact:contact, phone:phone,
+    status:'Pending', createdAt:dISO(0) });
+  saveDB();
+  ['qCompany','qSize','qContact','qPhone'].forEach(function(id){ document.getElementById(id).value=''; });
+  showScreen('quote-done');
+}
+
+/* ================================================================
+   Customer step 2 — package & add-ons
+   ================================================================ */
+function draftTotal(){
+  if(!draft) return 0;
+  var s=getService(draft.serviceId), t=0;
+  s.packages.forEach(function(p){ if(p.id===draft.pkgId) t+=p.price; });
+  Object.keys(draft.addons).forEach(function(id){ if(draft.addons[id]) t+=getAddon(id).price; });
+  return t;
+}
+function renderPackage(){
+  var s=getService(draft.serviceId);
+  document.getElementById('pkgServiceName').textContent = s.name;
+  document.getElementById('pkgServiceDesc').textContent = s.desc;
+  var h='';
+  s.packages.forEach(function(p){
+    h += '<label class="check-row"><input type="radio" name="pkg" value="'+p.id+'"'
+      + (draft.pkgId===p.id?' checked':'')+' onchange="pickPackage(\''+p.id+'\')">'
+      + '<span class="grow"><strong>'+esc(p.label)+'</strong></span>'
+      + '<span class="price">'+money(p.price)+'</span></label>';
+  });
+  document.getElementById('pkgList').innerHTML = h;
+  var a='';
+  DB.addons.forEach(function(ad){
+    a += '<label class="check-row"><input type="checkbox" value="'+ad.id+'"'
+      + (draft.addons[ad.id]?' checked':'')+' onchange="toggleAddon(\''+ad.id+'\',this.checked)">'
+      + '<span class="grow">'+esc(ad.label)+'</span>'
+      + '<span class="price">+'+money(ad.price)+'</span></label>';
+  });
+  document.getElementById('addonList').innerHTML = a;
+  updatePkgTotal();
+}
+function pickPackage(id){ draft.pkgId=id; updatePkgTotal(); }
+function toggleAddon(id,on){ draft.addons[id]=on; updatePkgTotal(); }
+function updatePkgTotal(){ document.getElementById('pkgTotal').textContent = money(draftTotal()); }
+
+/* ================================================================
+   Customer step 3 — date & time
+   Deterministic "already booked" pattern + real bookings block slots.
+   ================================================================ */
+function patternBooked(iso, slotIdx){
+  var d=new Date(iso+'T00:00:00');
+  var n = d.getDate() + (d.getMonth()+1)*3;
+  return ((n + slotIdx*2) % 4 === 1) || ((slotIdx+1)*(n+1)) % 7 === 3;
+}
+function slotTaken(iso, time){
+  for(var i=0;i<DB.bookings.length;i++){
+    var b=DB.bookings[i];
+    if(b.date===iso && b.time===time && b.status!=='Cancelled') return true;
+  }
+  return false;
+}
+function gotoDatetime(){ renderDates(); paintSteps(); showScreen('datetime'); }
+function renderDates(){
+  var h='';
+  for(var i=0;i<14;i++){
+    var iso=dISO(i), d=new Date(iso+'T00:00:00');
+    var dow=d.toLocaleDateString('en-SG',{weekday:'short'}),
+        mon=d.toLocaleDateString('en-SG',{month:'short'});
+    h += '<button class="date-chip'+(draft.date===iso?' sel':'')+'" onclick="pickDate(\''+iso+'\')">'
+      + '<div class="dow">'+(i===0?'Today':dow)+'</div><div class="dnum">'+d.getDate()+'</div>'
+      + '<div class="dmon">'+mon+'</div></button>';
+  }
+  document.getElementById('dateGrid').innerHTML = h;
+  renderSlots();
+  document.getElementById('dtTotal').textContent = money(draftTotal());
+  document.getElementById('dtContinue').disabled = !(draft.date && draft.time);
+}
+function pickDate(iso){ draft.date=iso; draft.time=null; renderDates(); }
+function renderSlots(){
+  var box=document.getElementById('slotGrid');
+  if(!draft.date){ box.innerHTML='<p class="section-sub" style="grid-column:1/-1">Pick a date above to see available times.</p>'; return; }
+  var h='';
+  TIME_SLOTS.forEach(function(t,idx){
+    var booked = patternBooked(draft.date, idx) || slotTaken(draft.date, t);
+    if(booked){
+      h += '<button class="slot booked" disabled>'+t+'<small>Booked</small></button>';
+    } else {
+      h += '<button class="slot'+(draft.time===t?' sel':'')+'" onclick="pickTime(\''+t+'\')">'+t+'</button>';
+    }
+  });
+  box.innerHTML = h;
+}
+function pickTime(t){ draft.time=t; renderDates(); }
+
+/* ================================================================
+   Customer step 4 — details
+   ================================================================ */
+function gotoDetails(){
+  if(!(draft.date && draft.time)){ toast('Pick a date and time first.'); return; }
+  if(DB.account){
+    var a=DB.account;
+    if(!document.getElementById('dName').value){
+      document.getElementById('dName').value=a.name||'';
+      document.getElementById('dMobile').value=a.mobile||'';
+      document.getElementById('dEmail').value=a.email||'';
+      document.getElementById('dAddress').value=a.address||'';
+      document.getElementById('dPropsize').value=a.propsize||'';
+      document.getElementById('dAccount').checked=true;
+    }
+  }
+  paintSteps(); showScreen('details');
+}
+function gotoReview(){
+  var name=document.getElementById('dName').value.trim(),
+      mobile=document.getElementById('dMobile').value.trim(),
+      address=document.getElementById('dAddress').value.trim();
+  var ok=true;
+  ok = markInvalid('dName', !name) && ok;
+  ok = markInvalid('dMobile', !mobile) && ok;
+  ok = markInvalid('dAddress', !address) && ok;
+  if(!ok){ toast('Name, mobile and address are required.'); return; }
+  draft.details = { name:name, mobile:mobile,
+    email:document.getElementById('dEmail').value.trim(), address:address,
+    propsize:document.getElementById('dPropsize').value.trim(),
+    requests:document.getElementById('dRequests').value.trim() };
+  if(document.getElementById('dAccount').checked){
+    DB.account = { name:name, mobile:mobile, email:draft.details.email,
+                   address:address, propsize:draft.details.propsize };
+    saveDB(); toast('Details saved for next time.');
+  }
+  renderReview(); paintSteps(); showScreen('review');
+}
+
+/* ================================================================
+   Customer step 5 — review
+   ================================================================ */
+function draftPkg(){ var s=getService(draft.serviceId);
+  for(var i=0;i<s.packages.length;i++) if(s.packages[i].id===draft.pkgId) return s.packages[i]; }
+function draftAddonList(){ var out=[];
+  Object.keys(draft.addons).forEach(function(id){ if(draft.addons[id]) out.push(getAddon(id)); });
+  return out; }
+function sumRow(k,v,edit){ return '<div class="sum-row"><span class="k">'+k+'</span><span class="v">'+v
+  + (edit ? ' <button class="edit-link" onclick="showScreen(\''+edit+'\')">Edit</button>' : '') + '</span></div>'; }
+function renderReview(){
+  var s=getService(draft.serviceId), p=draftPkg(), ads=draftAddonList(), d=draft.details;
+  var h = sumRow('Service', esc(s.name), 'package')
+    + sumRow('Package', esc(p.label)+' — '+money(p.price), 'package')
+    + sumRow('Add-ons', ads.length ? ads.map(function(a){return esc(a.label)+' ('+money(a.price)+')';}).join('<br>') : 'None', 'package')
+    + sumRow('Date', fmtDate(draft.date), 'datetime')
+    + sumRow('Time', esc(draft.time), 'datetime')
+    + sumRow('Name', esc(d.name), 'details')
+    + sumRow('Mobile', esc(d.mobile), 'details')
+    + sumRow('Email', esc(d.email)||'—', 'details')
+    + sumRow('Address', esc(d.address), 'details')
+    + (d.propsize ? sumRow('Property size', esc(d.propsize), 'details') : '')
+    + (d.requests ? sumRow('Requests', esc(d.requests), 'details') : '')
+    + '<div class="sum-total"><span>Total</span><span>'+money(draftTotal())+'</span></div>';
+  document.getElementById('reviewCard').innerHTML = h;
+}
+
+
+/* ================================================================
+   Customer step 6 — mock payment, confirmation & invoice
+   ================================================================ */
+var payMethod = 'paynow';
+var lastBooking = null;
+function gotoPayment(){
+  document.getElementById('payAmount').textContent = money(draftTotal());
+  document.getElementById('cardPayAmt').textContent = money(draftTotal());
+  document.getElementById('payError').classList.add('hidden');
+  setPayMethod('paynow'); drawQR(); paintSteps(); showScreen('payment');
+}
+function setPayMethod(m){
+  payMethod = m;
+  document.getElementById('payTabNow').classList.toggle('active', m==='paynow');
+  document.getElementById('payTabCard').classList.toggle('active', m==='card');
+  document.getElementById('payNowBox').classList.toggle('hidden', m!=='paynow');
+  document.getElementById('payCardBox').classList.toggle('hidden', m!=='card');
+}
+/* Decorative QR-style pattern: fixed pseudo-random modules + finder
+   squares. It encodes NOTHING — no payment payload of any kind. */
+function drawQR(){
+  var cv=document.getElementById('qrCanvas'), ctx=cv.getContext('2d'), N=21;
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,N,N);
+  var seed=42;
+  function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+  ctx.fillStyle='#0A192F';
+  for(var y=0;y<N;y++) for(var x=0;x<N;x++){
+    var inFinder=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);
+    if(!inFinder && rnd()>0.52) ctx.fillRect(x,y,1,1);
+  }
+  function finder(fx,fy){
+    ctx.fillStyle='#0A192F'; ctx.fillRect(fx,fy,7,7);
+    ctx.fillStyle='#ffffff'; ctx.fillRect(fx+1,fy+1,5,5);
+    ctx.fillStyle='#0A192F'; ctx.fillRect(fx+2,fy+2,3,3);
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+}
+function payFail(){
+  var e=document.getElementById('payError');
+  e.innerHTML = '<strong>Payment failed (simulated).</strong> The bank declined the transaction. No charge was made — check the details and try again.';
+  e.classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function paySuccess(method){
+  var s=getService(draft.serviceId), p=draftPkg(), ads=draftAddonList(), d=draft.details;
+  var now=new Date(), y=now.getFullYear();
+  var seq=DB.seq++;
+  var ref='CP-'+toISO(now).replace(/-/g,'')+'-'+String(1000+(seq*37)%9000);
+  var b={ id:'b'+Date.now(), ref:ref, invoice:'INV-'+y+'-'+seq,
+    customer:d.name, mobile:d.mobile, email:d.email, address:d.address,
+    propertySize:d.propsize, requests:d.requests,
+    serviceId:s.id, serviceName:s.name, pkgLabel:p.label, pkgPrice:p.price,
+    addons:ads.map(function(a){ return {label:a.label, price:a.price}; }),
+    total:draftTotal(), date:draft.date, time:draft.time,
+    status:'Confirmed', paymentStatus:'Paid', paymentMethod:method,
+    cleaner:'', rating:0, comment:'', createdAt:dISO(0) };
+  DB.bookings.push(b); saveDB();
+  lastBooking=b;
+  renderConfirmation(b);
+  showScreen('confirm');
+}
+function summaryHTML(b){
+  var h = sumRow('Service', esc(b.serviceName))
+    + sumRow('Package', esc(b.pkgLabel)+' — '+money(b.pkgPrice))
+    + sumRow('Add-ons', b.addons.length ? b.addons.map(function(a){return esc(a.label)+' ('+money(a.price)+')';}).join('<br>') : 'None')
+    + sumRow('Date', fmtDate(b.date))
+    + sumRow('Time', esc(b.time))
+    + sumRow('Address', esc(b.address))
+    + sumRow('Contact', esc(b.customer)+' · '+esc(b.mobile))
+    + '<div class="sum-total"><span>Total paid</span><span>'+money(b.total)+'</span></div>';
+  return h;
+}
+function renderConfirmation(b){
+  document.getElementById('cfRef').textContent = b.ref;
+  document.getElementById('cfSummary').innerHTML = summaryHTML(b);
+  document.getElementById('invNo').textContent = b.invoice;
+  var h = sumRow('Billed to', esc(b.customer))
+    + sumRow('Booking ref', esc(b.ref))
+    + sumRow('Service', esc(b.serviceName)+' — '+esc(b.pkgLabel))
+    + b.addons.map(function(a){ return sumRow('Add-on', esc(a.label)+' — '+money(a.price)); }).join('')
+    + sumRow('Date of service', fmtDate(b.date)+', '+esc(b.time))
+    + sumRow('Payment method', esc(b.paymentMethod))
+    + '<div class="sum-total"><span>Total</span><span>'+money(b.total)+'</span></div>';
+  document.getElementById('invBody').innerHTML = h;
+}
+/* Save the invoice as a standalone HTML file the customer can keep or
+   print from their browser (the demo itself takes no real payment). */
+function downloadInvoice(){
+  var b=lastBooking; if(!b){ toast('No invoice to save yet.'); return; }
+  var rows = '<tr><td>'+esc(b.serviceName)+' — '+esc(b.pkgLabel)+'</td><td style="text-align:right">'+money(b.pkgPrice)+'</td></tr>'
+    + b.addons.map(function(a){ return '<tr><td>Add-on: '+esc(a.label)+'</td><td style="text-align:right">'+money(a.price)+'</td></tr>'; }).join('');
+  var html = '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(b.invoice)+'</title>'
+    + '<style>body{font-family:Arial,sans-serif;max-width:640px;margin:32px auto;color:#17242e}'
+    + 'table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #ddd}'
+    + '.stamp{color:#0e7c6b;font-weight:900;border:3px solid #0e7c6b;display:inline-block;padding:2px 14px;transform:rotate(6deg)}</style></head><body>'
+    + '<h2>A.W. CleanPro Services Pte Ltd</h2><p>Invoice <strong>'+esc(b.invoice)+'</strong> · Booking ref '+esc(b.ref)+' &nbsp;<span class="stamp">PAID</span></p>'
+    + '<p>Billed to: '+esc(b.customer)+'<br>Service date: '+fmtDate(b.date)+', '+esc(b.time)+'<br>Payment method: '+esc(b.paymentMethod)+'</p>'
+    + '<table>'+rows+'<tr><td><strong>Total</strong></td><td style="text-align:right"><strong>'+money(b.total)+'</strong></td></tr></table>'
+    + '<p style="color:#666;font-size:12px">Demo invoice — no real payment was taken.</p></body></html>';
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=b.invoice+'.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  toast('Invoice saved as '+b.invoice+'.html');
+}
+
+/* ================================================================
+   Customer — My bookings (cancel + feedback)
+   ================================================================ */
+function findBooking(id){ for(var i=0;i<DB.bookings.length;i++) if(DB.bookings[i].id===id) return DB.bookings[i]; return null; }
+function renderMyBookings(){
+  var box=document.getElementById('myList');
+  var list=DB.bookings.slice().sort(function(a,b){
+    return (a.date+a.time) < (b.date+b.time) ? 1 : -1; });
+  if(!list.length){ box.innerHTML='<div class="card empty-note">No bookings yet. Book a cleaning to see it here.</div>'; return; }
+  var h='';
+  list.forEach(function(b){
+    h += '<div class="card bk-card"><div class="bk-top"><div>'
+      + '<h3>'+esc(b.serviceName)+' — '+esc(b.pkgLabel)+'</h3>'
+      + '<div class="bk-meta">'+fmtDate(b.date)+' · '+esc(b.time)+'<br>Ref '+esc(b.ref)+' · '+money(b.total)
+      + (b.cleaner ? '<br>Cleaner: '+esc(b.cleaner) : '') + '</div></div>'
+      + '<span class="pill '+statusClass(b.status)+'">'+esc(b.status).toUpperCase()+'</span></div>';
+    if(b.status!=='Cancelled' && b.status!=='Completed'){
+      h += '<div class="bk-actions"><button class="btn btn-danger-ghost btn-small" onclick="cancelBooking(\''+b.id+'\')">Cancel booking</button></div>'
+        + '<p class="admin-note hidden" id="cancel-note-'+b.id+'"></p>';
+    }
+    if(b.status==='Completed'){
+      if(b.rating>0){
+        h += '<div class="fb-done"><strong>Your feedback:</strong> '+'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)
+          + (b.comment ? '<br>'+esc(b.comment) : '') + '</div>';
+      } else {
+        h += '<div style="margin-top:12px"><strong style="font-size:.95rem">Rate this clean</strong>'
+          + '<div class="stars" id="stars-'+b.id+'">'
+          + [1,2,3,4,5].map(function(n){ return '<button onclick="setStars(\''+b.id+'\','+n+')" aria-label="'+n+' stars">★</button>'; }).join('')
+          + '</div>'
+          + '<div class="field"><input type="text" id="fb-'+b.id+'" placeholder="Add a comment (optional)"></div>'
+          + '<button class="btn btn-primary btn-small" onclick="submitFeedback(\''+b.id+'\')">Submit feedback</button></div>';
+      }
+    }
+    h += '</div>';
+  });
+  box.innerHTML=h;
+}
+var starPick={};
+function setStars(id,n){
+  starPick[id]=n;
+  var kids=document.getElementById('stars-'+id).children;
+  for(var i=0;i<kids.length;i++) kids[i].classList.toggle('lit', i<n);
+}
+function submitFeedback(id){
+  var n=starPick[id]||0;
+  if(!n){ toast('Tap the stars to rate first.'); return; }
+  var b=findBooking(id); if(!b) return;
+  b.rating=n; b.comment=document.getElementById('fb-'+id).value.trim();
+  saveDB(); toast('Thank you for your feedback.'); renderMyBookings();
+}
+function cancelBooking(id){
+  var b=findBooking(id); if(!b) return;
+  b.status='Cancelled'; if(b.paymentStatus==='Paid') b.paymentStatus='Refund pending';
+  saveDB(); renderMyBookings();
+  toast('Booking cancelled — refund will be processed by admin.');
+}
+
+/* ================================================================
+   Admin view
+   ================================================================ */
+function renderAdmin(){
+  renderStats(); renderCalendar(); renderAdminBookings(); renderQuotes(); renderPrices();
+}
+function inNext7(iso){ return iso>=dISO(0) && iso<=dISO(6); }
+function activeRevenue(b){
+  return ['Confirmed','Cleaner assigned','In progress','Completed'].indexOf(b.status)>=0;
+}
+function renderStats(){
+  var today=0, week=0, rev=0;
+  DB.bookings.forEach(function(b){
+    if(b.status==='Cancelled') return;
+    if(b.date===dISO(0)) today++;
+    if(inNext7(b.date)){ week++; if(activeRevenue(b)) rev+=b.total; }
+  });
+  document.getElementById('statToday').textContent=today;
+  document.getElementById('statWeek').textContent=week;
+  document.getElementById('statRevenue').textContent=money(rev);
+  document.getElementById('statQuotes').textContent=
+    DB.quotations.filter(function(q){ return q.status==='Pending'; }).length;
+}
+function renderCalendar(){
+  var h='';
+  for(var i=0;i<7;i++){
+    var iso=dISO(i), d=new Date(iso+'T00:00:00');
+    var day=DB.bookings.filter(function(b){ return b.date===iso && b.status!=='Cancelled'; });
+    h += '<div class="cal-day"><div class="cal-head"><span>'
+      + d.toLocaleDateString('en-SG',{weekday:'short'})+' '+d.getDate()+' '
+      + d.toLocaleDateString('en-SG',{month:'short'})+'</span>'
+      + '<span class="cnt">'+day.length+'</span></div>';
+    if(!day.length) h += '<div class="cal-none">No bookings</div>';
+    day.forEach(function(b){
+      h += '<div class="cal-item '+statusClass(b.status)+'">'+esc(b.time)+' · '+esc(b.serviceName.split(' ')[0])
+        + (b.cleaner ? ' · '+esc(b.cleaner) : '') + '</div>';
+    });
+    h += '</div>';
+  }
+  document.getElementById('calGrid').innerHTML=h;
+}
+function renderAdminBookings(){
+  var box=document.getElementById('adminList');
+  var list=DB.bookings.slice().sort(function(a,b){
+    return (a.date+a.time) < (b.date+b.time) ? -1 : 1; });
+  if(!list.length){ box.innerHTML='<div class="card empty-note">No bookings.</div>'; return; }
+  var h='';
+  list.forEach(function(b){
+    var statusOpts=STATUSES.map(function(s){
+      return '<option'+(b.status===s?' selected':'')+'>'+s+'</option>'; }).join('');
+    var cleanerOpts='<option value="">— Unassigned —</option>'+CLEANERS.map(function(c){
+      return '<option'+(b.cleaner===c?' selected':'')+'>'+c+'</option>'; }).join('');
+    h += '<div class="card admin-bk"><div class="bk-top"><div>'
+      + '<h3>'+esc(b.customer)+' — '+esc(b.serviceName)+'</h3>'
+      + '<div class="bk-meta">'+fmtDate(b.date)+' · '+esc(b.time)+' · '+money(b.total)
+      + '<br>Ref '+esc(b.ref)+' · Payment: '+esc(b.paymentStatus)+(b.paymentMethod?' ('+esc(b.paymentMethod)+')':'')
+      + '<br>'+esc(b.address)+'</div></div>'
+      + '<span class="pill '+statusClass(b.status)+'">'+esc(b.status).toUpperCase()+'</span></div>'
+      + '<div class="ctl-grid">'
+      + '<div class="ctl"><label>Status</label><select onchange="adminSetStatus(\''+b.id+'\',this.value)">'+statusOpts+'</select></div>'
+      + '<div class="ctl"><label>Assign cleaner</label><select onchange="adminAssign(\''+b.id+'\',this.value)">'+cleanerOpts+'</select></div>'
+      + '</div></div>';
+  });
+  box.innerHTML=h;
+}
+function adminSetStatus(id,status){
+  var b=findBooking(id); if(!b) return;
+  b.status=status;
+  if(status==='Cancelled' && b.paymentStatus==='Paid') b.paymentStatus='Refund pending';
+  saveDB(); renderAdmin(); toast('Booking '+b.ref+' → '+status);
+}
+function adminAssign(id,cleaner){
+  var b=findBooking(id); if(!b) return;
+  b.cleaner=cleaner;
+  if(cleaner && b.status!=='Completed' && b.status!=='Cancelled') b.status='Cleaner assigned';
+  if(!cleaner && b.status==='Cleaner assigned') b.status='Confirmed';
+  saveDB(); renderAdmin(); toast(cleaner ? 'Assigned to '+cleaner+'.' : 'Cleaner unassigned.');
+}
+function renderQuotes(){
+  var box=document.getElementById('quoteList');
+  if(!DB.quotations.length){ box.innerHTML='<div class="card empty-note">No quotation requests yet. Submit one from the customer view (Office or Retail &amp; F&amp;B).</div>'; return; }
+  var h='';
+  DB.quotations.slice().reverse().forEach(function(q){
+    h += '<div class="card quote-card"><div class="bk-top"><div>'
+      + '<h3>'+esc(q.company)+' — '+esc(q.serviceName)+'</h3>'
+      + '<div class="bk-meta">'+esc(q.premises)+' · '+esc(q.size)+' · '+esc(q.frequency)
+      + '<br>Contact: '+esc(q.contact)+' · '+esc(q.phone)+' · Requested '+fmtDate(q.createdAt)+'</div></div>'
+      + '<span class="pill '+(q.status==='Pending'?'st-PendingPayment':q.status==='Accepted'?'st-Completed':'st-Cancelled')+'">'
+      + esc(q.status).toUpperCase()+'</span></div>';
+    if(q.status==='Pending'){
+      h += '<div class="bk-actions">'
+        + '<button class="btn btn-primary btn-small" onclick="quoteDecision(\''+q.id+'\',true)">Accept — create booking</button>'
+        + '<button class="btn btn-danger-ghost btn-small" onclick="quoteDecision(\''+q.id+'\',false)">Decline</button></div>';
+    }
+    h += '</div>';
+  });
+  box.innerHTML=h;
+}
+function quoteDecision(id,accept){
+  var q=null; DB.quotations.forEach(function(x){ if(x.id===id) q=x; });
+  if(!q) return;
+  if(accept){
+    q.status='Accepted';
+    var y=new Date().getFullYear(), seq=DB.seq++;
+    DB.bookings.push({ id:'b'+Date.now(), ref:'CP-'+dISO(7).replace(/-/g,'')+'-'+String(1000+(seq*37)%9000),
+      invoice:'INV-'+y+'-'+seq, customer:q.contact+' ('+q.company+')', mobile:q.phone, email:'',
+      address:q.company+' — address to be confirmed', propertySize:q.size, requests:'Quotation accepted: '+q.frequency,
+      serviceId:q.serviceId, serviceName:q.serviceName, pkgLabel:q.premises+' · '+q.frequency,
+      pkgPrice:0, addons:[], total:0, date:dISO(7), time:'9:00 AM',
+      status:'Pending payment', paymentStatus:'Pending', paymentMethod:'',
+      cleaner:'', rating:0, comment:'', createdAt:dISO(0) });
+    toast('Quotation accepted — booking created for '+fmtDate(dISO(7))+', price to be confirmed.');
+  } else {
+    q.status='Declined'; toast('Quotation declined.');
+  }
+  saveDB(); renderAdmin();
+}
+
+/* ---------- Services & pricing editor ---------- */
+function renderPrices(){
+  var h='';
+  DB.services.forEach(function(s){
+    h += '<h3 style="margin:14px 0 4px;font-size:1rem">'+esc(s.name)
+      + (s.type==='quote' ? ' <span class="pill pill-quote">QUOTATION</span>' : '') + '</h3>';
+    if(s.type==='quote'){ h += '<p class="admin-note">Priced per quotation — no fixed packages.</p>'; }
+    s.packages.forEach(function(p){
+      h += '<div class="price-row"><span class="grow">'+esc(p.label)+'</span><span>S$</span>'
+        + '<input type="number" min="0" step="1" id="price-'+p.id+'" value="'+p.price+'"></div>';
+    });
+  });
+  h += '<h3 style="margin:18px 0 4px;font-size:1rem">Add-ons</h3>';
+  DB.addons.forEach(function(a){
+    h += '<div class="price-row"><span class="grow">'+esc(a.label)+'</span><span>S$</span>'
+      + '<input type="number" min="0" step="1" id="price-'+a.id+'" value="'+a.price+'"></div>';
+  });
+  document.getElementById('priceEditor').innerHTML=h;
+}
+function savePrices(){
+  DB.services.forEach(function(s){ s.packages.forEach(function(p){
+    var v=parseInt(document.getElementById('price-'+p.id).value,10);
+    if(!isNaN(v) && v>=0) p.price=v;
+  }); });
+  DB.addons.forEach(function(a){
+    var v=parseInt(document.getElementById('price-'+a.id).value,10);
+    if(!isNaN(v) && v>=0) a.price=v;
+  });
+  saveDB(); toast('Prices saved — customer flow updated.');
+}
+function resetDemo(){
+  DB = seedData(); saveDB();
+  starPick={}; draft=null; lastBooking=null;
+  renderAdmin(); goHome();
+  toast('Demo data has been reset.');
+}
+
+/* ================================================================
+   Init
+   ================================================================ */
+loadDB();
+renderServices();
+paintSteps();
+</script>
+</body>
+</html>
