@@ -1257,9 +1257,26 @@ function downloadBlob(blob, filename) {
 }
 
 /* ================= print report as PDF ================= */
+/* Chrome/Edge/Firefox/Safari name the saved PDF after the page title,
+   so set it to customer_date_time just for printing, then restore it. */
+function printFileName() {
+  var cust = (effectiveCustomer() || 'report').replace(/[/\\:*?"<>|]/g, '-');
+  var d = state.serviceDate || todayISO();
+  var now = new Date();
+  var hh = String(now.getHours()).padStart(2, '0');
+  var mm = String(now.getMinutes()).padStart(2, '0');
+  return cust + '_' + d + '_' + hh + mm;
+}
 function printReport() {
   var cust = effectiveCustomer();
   if (cust) saveReport(false);
+  var oldTitle = document.title;
+  document.title = printFileName();
+  var restore = function () {
+    document.title = oldTitle;
+    window.removeEventListener('afterprint', restore);
+  };
+  window.addEventListener('afterprint', restore);
   window.print();
 }
 
