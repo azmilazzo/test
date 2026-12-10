@@ -239,7 +239,8 @@ img{max-width:100%}
 .rpt-table tr{break-inside:avoid}
 .rpt-table .lvl-small{font-size:11px}
 .rpt-p{margin:0 0 8px; white-space:pre-wrap; overflow-wrap:break-word; color:#000}
-.photo-head-block{break-inside:avoid}
+.photo-groups{display:flex; flex-wrap:wrap; gap:16px 24px; align-items:flex-start}
+.photo-group{flex:0 0 auto; max-width:100%; break-inside:avoid}
 .photo-caption{font-weight:700; font-size:13px; margin:10px 0 6px; break-after:avoid; color:#000}
 .photos-row{display:flex; flex-wrap:wrap; gap:12px}
 .photos-row img{
@@ -301,7 +302,7 @@ img{max-width:100%}
   .paper-wrap{container-type:normal}
   .paper{max-width:none; border:none; box-shadow:none; margin:0}
   .report-table tr{break-inside:avoid}
-  .photo-head-block{break-before:page}
+  .photos-section{break-before:page}
   .photos-row img{break-inside:avoid}
 }
 </style>
@@ -1056,48 +1057,31 @@ function renderPhotosSection() {
     if (p.area && !state.areas.some(function (a) { return a.area === p.area; })) unassigned.push(p);
   });
 
-  var html = '<div class="photo-head-block"><div class="sec-title">5. Service Photos</div>';
-  function firstBlock(photos, captionHtml) {
-    /* heading + first group's caption + its first 3 photos stay together */
+  /* one group = caption + its photos in rows of 3; groups share a row
+     in .photo-groups when they fit side by side */
+  function rowsHtml(photos) {
     var out = '';
-    if (captionHtml) out += captionHtml;
-    out += '<div class="photos-row">' + photos.slice(0, 3).map(function (p) {
-      return '<img src="' + p.data + '" alt="Service photo">';
-    }).join('') + '</div></div>';
+    for (var i = 0; i < photos.length; i += 3) {
+      out += '<div class="photos-row">' + photos.slice(i, i + 3).map(function (p) {
+        return '<img src="' + p.data + '" alt="Service photo">';
+      }).join('') + '</div>';
+    }
     return out;
   }
-  if (unassigned.length && !groups.length) {
-    html += firstBlock(unassigned, '');
-    if (unassigned.length > 3) {
-      html += '<div class="photos-row">' + unassigned.slice(3).map(function (p) {
-        return '<img src="' + p.data + '" alt="Service photo">';
-      }).join('') + '</div>';
-    }
-    return html;
+  function groupHtml(captionHtml, photos) {
+    return '<div class="photo-group">' + (captionHtml || '') + rowsHtml(photos) + '</div>';
   }
+
+  var html = '<div class="photos-section"><div class="sec-title">5. Service Photos</div><div class="photo-groups">';
   if (unassigned.length) {
-    /* unassigned photos come first, no caption; the keep-together block
-       still covers the heading + first captioned group below */
-    html += '<div class="photos-row">' + unassigned.map(function (p) {
-      return '<img src="' + p.data + '" alt="Service photo">';
-    }).join('') + '</div>';
+    html += groupHtml('', unassigned);
   }
-  groups.forEach(function (g, gi) {
+  groups.forEach(function (g) {
     var caption = '<div class="photo-caption">' + esc(g.area) +
       '<br>Infestation Level: ' + esc(g.level) + '</div>';
-    if (gi === 0) {
-      html += firstBlock(g.photos, caption);
-      if (g.photos.length > 3) {
-        html += '<div class="photos-row">' + g.photos.slice(3).map(function (p) {
-          return '<img src="' + p.data + '" alt="Service photo">';
-        }).join('') + '</div>';
-      }
-    } else {
-      html += caption + '<div class="photos-row">' + g.photos.map(function (p) {
-        return '<img src="' + p.data + '" alt="Service photo">';
-      }).join('') + '</div>';
-    }
+    html += groupHtml(caption, g.photos);
   });
+  html += '</div></div>';
   return html;
 }
 
