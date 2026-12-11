@@ -244,7 +244,7 @@ function renderLogin(errMsg){
 /* ---------- shell ---------- */
 function tabsFor(){
   if(isSuper()) return ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips','Users'];
-  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips'] : ['Overview','My Payslips'];
+  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips','Users'] : ['Overview','My Payslips'];
 }
 function render(){
   var p=S.profile; if(!p){ renderLogin(''); return; }
@@ -546,7 +546,7 @@ function renderScreen(){
     else if(t==='Leave Rules') el.innerHTML=rulesHTML();
     else if(t==='Payroll') el.innerHTML=payrollHTML();
     else if(t==='Payslips') el.innerHTML=payslipsMgmtHTML();
-    else if(t==='Users') el.innerHTML=isSuper()?usersHTML():'';
+    else if(t==='Users') el.innerHTML=usersHTML();
     else el.innerHTML='';
   } else {
     if(t==='Overview'){
@@ -896,7 +896,7 @@ async function fnErrorMessage(r){
 }
 function usersHTML(){
   var h='<div class="panel"><h2>Create user login</h2>'+
-  '<p class="muted">Logins are created here by the super admin and handed to the member directly with a temporary password — no email is sent. The member signs in with their username or email, then sets their own password via “Change password” in the header. New staff start with zero leave entitlements — set them on the Employees tab after creating the login. Email invites are a later real-use option (they need the agency’s own sender connected with custom SMTP).</p>'+
+  '<p class="muted">Logins are created here by management and handed to the member directly with a temporary password — no email is sent. The member signs in with their username or email, then sets their own password via “Change password” in the header. New staff start with zero leave entitlements — set them on the Employees tab after creating the login. Email invites are a later real-use option (they need the agency’s own sender connected with custom SMTP).</p>'+
   '<form onsubmit="createUser(event)">'+
   '<div class="two">'+
   '<div class="field"><label for="u-name">Name</label><input id="u-name" required></div>'+
@@ -920,13 +920,15 @@ async function loadUsersList(){
   rows.map(function(u){
     var linked = !!u.auth_user_id;
     var row='<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username||'')+'</td><td>'+esc(u.title||'')+'</td><td>'+esc(u.role)+'</td><td>'+(linked?'Yes':'No')+'</td>';
-    if(linked){
+    if(linked && !(u.role==='super_admin' && !isSuper())){
       row+='<td><input id="reset-pw-'+u.id+'" type="password" placeholder="Min 8 characters" style="min-width:160px" autocomplete="new-password"></td>'+
       '<td><button class="secondary" onclick="resetUserPassword(\''+u.id+'\',\''+esc(u.name).replace(/'/g,"\\'")+'\')">Reset password</button></td>';
+    } else if(linked){
+      row+='<td colspan="2"><span class="muted">Super admin</span></td>';
     } else {
       row+='<td colspan="2"><span class="muted">No login</span></td>';
     }
-    if(u.role==='super_admin'){
+    if(u.role==='super_admin' || u.id===S.profile.id){
       row+='<td></td>';
     } else {
       row+='<td><button class="danger" onclick="removeUser(\''+u.id+'\',\''+esc(u.name).replace(/'/g,"\\'")+'\')">Remove</button></td>';

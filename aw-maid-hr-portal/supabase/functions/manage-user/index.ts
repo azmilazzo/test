@@ -6,9 +6,11 @@
 // The invite-user Edge Function is the later real-use option (needs custom
 // SMTP via Resend + a verified sender domain before invite emails deliver).
 //
-// Caller must be super_admin (checked via profiles.role, linked through
-// profiles.auth_user_id); else 403. Only the super admin can create or
-// reset accounts — management (Fazila/Nana) cannot.
+// Caller must be super_admin or management (checked via profiles.role,
+// linked through profiles.auth_user_id); else 403. Management has admin
+// access: they can create, reset and remove staff/management accounts.
+// Nobody can create a super_admin, and the super admin account itself
+// cannot be removed or password-reset by management.
 //
 // POST body dispatches on `action`:
 //   { action: "create", name, username, email, password, role, title, profile_id? }
@@ -72,14 +74,14 @@ Deno.serve(async (req: Request) => {
   });
 
   // Caller profile is linked through auth_user_id (profiles.id is no longer
-  // the auth user id). Only role super_admin may manage accounts.
+  // the auth user id). Super admin and management may manage accounts.
   const { data: callerProfile, error: profileErr } = await admin
     .from("profiles")
     .select("id, role")
     .eq("auth_user_id", caller.id)
     .single();
-  if (profileErr || callerProfile?.role !== "super_admin") {
-    return json(403, { error: "Super admin only" });
+  if (profileErr || (callerProfile?.role !== "super_admin" && callerProfile?.role !== "management")) {
+    return json(403, { error: "Admin access only" });
   }
 
   let body: Record<string, unknown>;
@@ -186,6 +188,16 @@ Deno.serve(async (req: Request) => {
     if (!UUID_RE.test(userId)) return json(400, { error: "a valid user_id is required" });
     if (newPassword.length < 8) {
       return json(400, { error: "password must be at least 8 characters" });
+    }
+    if (callerProfile.role !== "super_admin") {
+      const { data: target } = await admin
+        .from("profiles")
+        .select("role")
+        .eq("auth_user_id", userId)
+        .maybeSingle();
+      if (target?.role === "super_admin") {
+        return json(403, { error: "The super admin password cannot be reset here" });
+      }
     }
     const { error: updateErr } = await admin.auth.admin.updateUserById(userId, {
       password: newPassword,
