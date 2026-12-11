@@ -75,7 +75,7 @@ function statusBadge(s){ return '<span class="badge '+s.toLowerCase()+'">'+esc(s
 /* ---------- state ---------- */
 function defaultMonth(){ var v=todayStr().slice(0,7); return v<'2026-01' ? '2026-01' : (v>'2027-12' ? '2027-12' : v); }
 var S = {
-  profile:null, tab:'Overview', calMonth:defaultMonth(), payMonth:defaultMonth(),
+  profile:null, tab:'Overview', calMonth:defaultMonth(), payMonth:defaultMonth(), calView:'team',
   staff:[], allProfiles:[], ent:{}, leaves:[], rules:[], pair:{enabled:true, employee_a:null, employee_b:null},
   rates:[], overrides:[], payslips:[],
   calByMonth:{}, calRpc:null, // team-calendar RPC: null=untried, true=works, false=missing (fallback to own rows)
@@ -243,7 +243,7 @@ function renderLogin(errMsg){
 /* ---------- shell ---------- */
 function tabsFor(){
   if(isSuper()) return ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips','Users'];
-  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips'] : ['Overview','My Leave','Calendar','My Payslips'];
+  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips'] : ['Overview','My Leave','My Payslips'];
 }
 function render(){
   var p=S.profile; if(!p){ renderLogin(''); return; }
@@ -273,17 +273,25 @@ function togglePw(){ var b=$('pwbox'); if(b) b.classList.toggle('hidden'); }
 
 /* ---------- shared calendar ---------- */
 function calendarHTML(month){
+  var mine = !isMgmt() && S.calView==='mine'; // staff can switch team/personal
   var p=month.split('-'), y=+p[0], m=+p[1]-1;
   var first=new Date(y,m,1); var startCol=(first.getDay()+6)%7; // Monday-first
   var dim=new Date(y,m+1,0).getDate();
   var evByDate={};
-  calEventsForMonth(month).forEach(function(l){
+  var events = mine
+    ? S.leaves.filter(function(l){ return l.staff_id===S.profile.id && l.status==='Approved'; })
+    : calEventsForMonth(month);
+  events.forEach(function(l){
     datesInRange(parseYMD(l.start_date), parseYMD(l.end_date)).forEach(function(ds){
       if(ds.slice(0,7)!==month) return;
       (evByDate[ds]=evByDate[ds]||[]).push(l);
     });
   });
-  var h='<div class="panel"><div class="row"><h2 style="margin:0">Team leave calendar</h2><span class="right"></span>'+
+  var viewSel = isMgmt() ? '' :
+    '<select class="smallfield" onchange="S.calView=this.value;renderScreen()">'+
+    '<option value="team"'+(mine?'':' selected')+'>Team calendar</option>'+
+    '<option value="mine"'+(mine?' selected':'')+'>My calendar</option></select>';
+  var h='<div class="panel"><div class="row"><h2 style="margin:0">'+(mine?'My leave calendar':'Team leave calendar')+'</h2><span class="right"></span>'+viewSel+
     '<select class="smallfield" onchange="changeCalMonth(this.value)">'+monthOptions(month)+'</select></div>'+
     '<div class="cal"><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div><div class="dow">Sun</div>';
   for(var i=0;i<startCol;i++) h+='<div class="day blank"></div>';
@@ -293,13 +301,17 @@ function calendarHTML(month){
     (evByDate[ds]||[]).forEach(function(l){
       var nm=firstName(l.name||'');
       var sess=l.duration==='FULL'?'':(' '+l.duration);
-      // Staff feed has no leave type (NULL) — never render a type for staff.
-      var label=(isMgmt() && l.type)? nm+' · '+typeShort(l.type)+sess : nm+sess;
+      // Personal view shows the member's own leave type; the team feed for
+      // staff has no leave type (NULL) — never render a type for colleagues.
+      var label= mine ? typeShort(l.type)+sess
+        : ((isMgmt() && l.type)? nm+' · '+typeShort(l.type)+sess : nm+sess);
       h+='<span class="event" title="'+esc(label)+'">'+esc(label)+'</span>';
     });
     h+='</div>';
   }
-  h+='</div><p class="footer">Approved leave only. Staff see names and sessions only — never leave type, reason, MC or salary. Multi-day leave shows on every date in the range, including weekends; balances count weekdays only.</p></div>';
+  h+='</div><p class="footer">'+(mine
+    ? 'Your approved leave only, with leave type. Pending requests are in your leave history below.'
+    : 'Approved leave only. Staff see names and sessions only — never leave type, reason, MC or salary. Multi-day leave shows on every date in the range, including weekends; balances count weekdays only.')+'</p></div>';
   return h;
 }
 
@@ -541,7 +553,6 @@ function renderScreen(){
       '<div class="grid"><div>'+leaveFormHTML('ov')+'</div><div><div class="panel"><h2>My leave history</h2>'+leaveHistoryHTML(true)+'</div></div></div>';
     }
     else if(t==='My Leave') el.innerHTML='<div class="grid"><div>'+leaveFormHTML('my')+'</div><div><div class="panel"><h2>My leave history</h2>'+leaveHistoryHTML(true)+'</div></div></div>';
-    else if(t==='Calendar') el.innerHTML=calendarHTML(S.calMonth);
     else if(t==='My Payslips') el.innerHTML=staffPayslipsHTML();
     else el.innerHTML='';
   }
