@@ -405,7 +405,7 @@ function validateLeaveForm(prefix){
           // Same restricted title?
           var titleExact = evTitle ? (restricted && evTitle===myTitle) : null;
           var titlePotential = (titleExact===null) ? restricted : false;
-          // Ikin+Nusrah pair: applicant is one member, colleague the other?
+          // Restricted pair: applicant is one member, colleague the other?
           var mePair = inPair(S.profile.id, S.profile.name);
           var pairExact = false;
           if(pairOn && mePair){
@@ -657,22 +657,33 @@ async function saveEmployee(id){
 }
 /* ----- management: leave rules ----- */
 function rulesHTML(){
-  var titles={};
-  S.staff.forEach(function(s){ titles[s.title||'(no title)']=(titles[s.title||'(no title)']||0)+1; });
+  // Titles from current staff plus any title that already has a rule, so a
+  // restricted title is never hidden just because nobody holds it yet.
+  var counts={};
+  S.staff.forEach(function(s){ var t=s.title||'(no title)'; counts[t]=(counts[t]||0)+1; });
+  S.rules.forEach(function(r){ if(!(r.title in counts)) counts[r.title]=0; });
   var h='<div class="panel"><h2>Leave rules</h2>'+
-  '<p>When a job title is <b>Restricted</b>, two staff with that title cannot take Annual Leave or Childcare Leave on overlapping dates/sessions. AL clashes are blocked; CCL clashes can be submitted as an exception for management review. MC, UPL, Hospitalisation, Birthday, Maternity and Compassionate leave are never blocked by these rules. Changes save immediately and apply to future checks only — they never cancel existing leave.</p>';
-  Object.keys(titles).sort().forEach(function(t){
+  '<p class="muted">Staff in a restricted title — or the restricted pair — cannot take Annual or Childcare Leave on overlapping dates. AL clashes are blocked; CCL clashes go to management as an exception. Other leave types are never blocked. Changes save immediately and apply to future checks only.</p>';
+  h+='<h3>Restricted job titles</h3>';
+  Object.keys(counts).sort().forEach(function(t){
     var rule=S.rules.find(function(r){ return r.title===t; });
     var restricted=rule?!!rule.restricted:false;
-    h+='<div class="rule"><div><b>'+esc(t)+'</b><br><span class="muted">'+titles[t]+' employee(s) · '+(restricted?'Restricted':'Unrestricted')+'</span></div>'+
-    '<label class="row"><input type="checkbox" '+(restricted?'checked':'')+' onchange="toggleTitleRule(\''+esc(t).replace(/'/g,"\\'")+'\',this.checked)"> Restricted</label></div>';
+    h+='<div class="rule"><label class="row"><input type="checkbox" '+(restricted?'checked':'')+' onchange="toggleTitleRule(\''+esc(t).replace(/'/g,"\\'")+'\',this.checked)"> <b>'+esc(t)+'</b></label>'+
+    '<span class="muted">'+counts[t]+' employee(s)</span></div>';
   });
-  // Pair members are stored as profile ids (new) or names (legacy) — resolve
-  // to names for display; fall back to the stored value.
-  var a=profileNameById(S.pair.employee_a)||S.pair.employee_a||'Ikin', b=profileNameById(S.pair.employee_b)||S.pair.employee_b||'Nusrah';
-  h+='<div class="rule"><div><b>'+esc(a)+' + '+esc(b)+' pair</b><br><span class="muted">Additional restricted pair, independent of job titles · '+(S.pair.enabled?'Restricted':'Unrestricted')+'</span></div>'+
-  '<label class="row"><input type="checkbox" '+(S.pair.enabled?'checked':'')+' onchange="togglePairRule(this.checked)"> Restricted</label></div>';
-  h+='<p class="footer">Half-day sessions: AM vs PM on the same date is not a clash; AM vs AM, PM vs PM and full day vs either half-day are clashes. Same employee cannot double-book the same session.</p><div class="notice" id="rules-notice"></div></div>';
+  h+='<h3>Restricted pair</h3>'+
+  '<p class="muted">Two specific people who cannot take Annual or Childcare Leave on overlapping dates, whatever their titles.</p>'+
+  '<div class="row"><select id="pair-a" onchange="savePair()">'+pairOptions(S.pair.employee_a)+'</select><span>+</span>'+
+  '<select id="pair-b" onchange="savePair()">'+pairOptions(S.pair.employee_b)+'</select>'+
+  '<label class="row"><input type="checkbox" id="pair-on" '+(S.pair.enabled?'checked':'')+' onchange="savePair()"> Restricted</label></div>';
+  h+='<p class="footer">Half-day sessions: AM vs PM on the same date is not a clash; AM vs AM, PM vs PM and full day vs either half-day are clashes.</p><div class="notice" id="rules-notice"></div></div>';
+  return h;
+}
+function pairOptions(selectedId){
+  var h='<option value="">— none —</option>';
+  S.staff.forEach(function(s){
+    h+='<option value="'+s.id+'"'+(s.id===selectedId?' selected':'')+'>'+esc(s.name)+'</option>';
+  });
   return h;
 }
 async function toggleTitleRule(title, restricted){
@@ -680,8 +691,11 @@ async function toggleTitleRule(title, restricted){
   if(r.error){ setNotice('rules-notice','error', r.error.message); await refresh(); return; }
   await refresh();
 }
-async function togglePairRule(enabled){
-  var r=await sb.from('pair_rule').update({enabled:enabled}).eq('id',1);
+async function savePair(){
+  var a=$('pair-a').value||null, b=$('pair-b').value||null, on=$('pair-on').checked;
+  if(a && b && a===b){ setNotice('rules-notice','error','Pick two different people for the pair.'); await refresh(); return; }
+  if(on && (!a || !b)){ setNotice('rules-notice','error','Pick both people before turning the pair restriction on.'); await refresh(); return; }
+  var r=await sb.from('pair_rule').update({employee_a:a, employee_b:b, enabled:on}).eq('id',1);
   if(r.error){ setNotice('rules-notice','error', r.error.message); await refresh(); return; }
   await refresh();
 }
@@ -889,7 +903,7 @@ function usersHTML(){
   '<div class="field"><label for="u-username">Username</label><input id="u-username" required></div></div>'+
   '<div class="two"><div class="field"><label for="u-email">Email</label><input id="u-email" type="email" required></div>'+
   '<div class="field"><label for="u-role">Role</label><select id="u-role"><option value="staff">Staff</option><option value="management">Management</option></select></div></div>'+
-  '<div class="two"><div class="field"><label for="u-title">Job title</label><input id="u-title" required></div>'+
+  '<div class="two"><div class="field"><label for="u-title">Job title</label><input id="u-title" list="title-suggestions" required placeholder="Pick or type"><datalist id="title-suggestions"><option value="Director"></option><option value="Operation Manager"></option><option value="Marketing Manager"></option><option value="Manager"></option><option value="CSO"></option><option value="Admin"></option></datalist></div>'+
   '<div class="field"><label for="u-password">Temporary password (min 8 characters)</label><input id="u-password" type="password" autocomplete="new-password" required></div></div>'+
   '<div class="notice" id="u-notice"></div><button class="primary">Create login</button></form></div>';
   h+='<div class="panel"><h2>Existing users</h2><div id="users-list"></div><div class="notice" id="users-notice"></div></div>';
