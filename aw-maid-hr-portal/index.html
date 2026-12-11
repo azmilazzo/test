@@ -929,9 +929,14 @@ async function loadUsersList(){
   box.innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Username</th><th>Job title</th><th>Role</th><th>Login</th><th>New temporary password</th><th></th></tr>'+
   rows.map(function(u){
     var linked = u.auth_user_id ? true : !!u.username; // legacy rows: id == auth id, username set
-    return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username||'')+'</td><td>'+esc(u.title||'')+'</td><td>'+esc(u.role)+'</td><td>'+(linked?'Linked':'No login')+'</td>'+
-    '<td><input id="reset-pw-'+u.id+'" type="password" placeholder="Min 8 characters" style="min-width:160px" autocomplete="new-password"></td>'+
-    '<td><button class="secondary" onclick="resetUserPassword(\''+u.id+'\',\''+esc(u.name).replace(/'/g,"\\'")+'\')">Reset password</button></td></tr>';
+    var row='<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username||'')+'</td><td>'+esc(u.title||'')+'</td><td>'+esc(u.role)+'</td><td>'+(linked?'Linked':'No login')+'</td>';
+    if(linked){
+      row+='<td><input id="reset-pw-'+u.id+'" type="password" placeholder="Min 8 characters" style="min-width:160px" autocomplete="new-password"></td>'+
+      '<td><button class="secondary" onclick="resetUserPassword(\''+u.id+'\',\''+esc(u.name).replace(/'/g,"\\'")+'\')">Reset password</button></td>';
+    } else {
+      row+='<td colspan="2"><span class="muted">No login yet — create it in the form above</span></td>';
+    }
+    return row+'</tr>';
   }).join('')+'</table></div>';
 }
 async function createUser(ev){
