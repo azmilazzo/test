@@ -194,5 +194,65 @@ Deno.serve(async (req: Request) => {
     return json(200, { ok: true });
   }
 
-  return json(400, { error: "action must be create or reset-password" });
+  if (action === "delete") {
+    const profileId = typeof body.profile_id === "string" ? body.profile_id.trim() : "";
+    if (!UUID_RE.test(profileId)) {
+      return json(400, { error: "a valid profile_id is required" });
+    }
+    const { data: target, error: targetErr } = await admin
+      .from("profiles")
+      .select("id, role, auth_user_id")
+      .eq("id", profileId)
+      .maybeSingle();
+    if (targetErr || !target) return json(404, { error: "user not found" });
+    if (target.role === "super_admin") {
+      return json(403, { error: "The super admin cannot be removed" });
+    }
+    if (target.auth_user_id && target.auth_user_id === caller.id) {
+      return json(403, { error: "You cannot remove your own account" });
+    }
+    // Storage files first (best effort): payslip PDFs and MC photos.
+    const { data: slips } = await admin
+      .from("payslips").select("pdf_path").eq("staff_id", profileId);
+    if (slips && slips.length) {
+      await admin.storage.from("payslips").remove(slips.map((s) => s.pdf_path));
+    }
+    const { data: mcs } = await admin
+      .from("leave_requests").select("mc_path").eq("staff_id", profileId)
+      .not("mc_path", "is", null);
+    if (mcs && mcs.length) {
+      await admin.storage.from("mc-images").remove(mcs.map((m) => m.mc_path));
+    }
+    // Detach references from other people's records and the pair rule.
+    await admin.from("leave_requests").update({ decided_by: null })
+      .eq("decided_by", profileId);
+    const { data: pair } = await admin
+      .from("pair_rule").select("employee_a, employee_b").eq("id", 1).maybeSingle();
+    if (pair && (pair.employee_a === profileId || pair.employee_b === profileId)) {
+      await admin.from("pair_rule")
+        .update({ enabled: false, employee_a: null, employee_b: null }).eq("id", 1);
+    }
+    // The person's own records, then the profile, then the login.
+    const delPayslips = await admin.from("payslips").delete().eq("staff_id", profileId);
+    if (delPayslips.error) return json(500, { error: "Could not remove user records" });
+    const delLeave = await admin.from("leave_requests").delete().eq("staff_id", profileId);
+    if (delLeave.error) return json(500, { error: "Could not remove user records" });
+    const delRates = await admin.from("salary_rates").delete().eq("employee_id", profileId);
+    if (delRates.error) return json(500, { error: "Could not remove user records" });
+    const delOverrides = await admin.from("payroll_overrides").delete().eq("employee_id", profileId);
+    if (delOverrides.error) return json(500, { error: "Could not remove user records" });
+    const delEnt = await admin.from("entitlements").delete().eq("profile_id", profileId);
+    if (delEnt.error) return json(500, { error: "Could not remove user records" });
+    const { error: profErr } = await admin.from("profiles").delete().eq("id", profileId);
+    if (profErr) return json(500, { error: "Could not remove user" });
+    if (target.auth_user_id) {
+      const { error: authErr } = await admin.auth.admin.deleteUser(target.auth_user_id);
+      if (authErr) {
+        return json(500, { error: "User removed, but the login could not be deleted" });
+      }
+    }
+    return json(200, { ok: true });
+  }
+
+  return json(400, { error: "action must be create, reset-password or delete" });
 });
