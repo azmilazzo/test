@@ -441,8 +441,8 @@ function validateLeaveForm(prefix){
           });
         }
       }
-      if(!err && (type==='AL'||type==='CCL'||type==='MC')){
-        var bal = type==='AL'? alRemaining(S.profile.id) : type==='CCL'? cclRemaining(S.profile.id) : mcRemaining(S.profile.id);
+      if(!err && (type==='AL'||type==='CCL')){
+        var bal = type==='AL'? alRemaining(S.profile.id) : cclRemaining(S.profile.id);
         if(days>bal) err='Insufficient '+type+' balance: '+fmtDays(days)+' day(s) requested, '+fmtDays(bal)+' remaining.';
       }
     }
@@ -456,6 +456,13 @@ function validateLeaveForm(prefix){
   if(!cclClash && softClashName && !err){
     warn.classList.remove('hidden');
     warn.textContent='Heads up: '+softClashName+' has approved leave overlapping these dates. If it is Annual or Childcare Leave in your restricted group, this request will be declined on submit — check with management if unsure.';
+  }
+  if(!err && type==='MC'){
+    var mcExcess=Math.max(0, round2(days-Math.max(mcRemaining(S.profile.id),0)));
+    if(mcExcess>0){
+      warn.classList.remove('hidden');
+      warn.textContent='This exceeds your MC balance by '+fmtDays(mcExcess)+' day(s). The excess will be unpaid and needs management approval.';
+    }
   }
   $(prefix+'-reason-hint').textContent = (type==='UL'||cclClash) ? '(required)' : '(optional)';
   setNotice(prefix+'-notice', err?'error':'', err);
@@ -490,7 +497,7 @@ async function submitLeave(ev, prefix){
   btn.disabled=false; btn.textContent='Submit leave';
   if(r.error){ setNotice(prefix+'-notice','error', r.error.message); return; }
   var res=r.data||{};
-  S.flash='Leave submitted — status: '+(res.status||'Pending')+'.'; S.flashKind='';
+  S.flash='Leave submitted — status: '+(res.status||'Pending')+'.'+(+res.unpaid_days>0?' Excess over MC cap: '+fmtDays(res.unpaid_days)+' day(s) unpaid, awaiting management approval.':''); S.flashKind='';
   S.mc[prefix]=null;
   await refresh();
 }
@@ -502,7 +509,7 @@ function leaveHistoryHTML(ownOnly){
     var st=staffOf(l.staff_id);
     h+='<tr><td>'+(ownOnly?'':esc(st?st.name:'')+'<br><span class="muted">'+esc(st?st.title:'')+'</span><br>')+esc(typeShort(l.type))+'</td>'+
     '<td>'+fmtDate(l.start_date)+(l.end_date!==l.start_date?' – '+fmtDate(l.end_date):'')+(l.duration!=='FULL'?'<br>'+l.duration:'')+'</td>'+
-    '<td>'+fmtDays(l.days)+'</td><td>'+statusBadge(l.status)+(l.exception?' <span class="badge pending">Exception</span>':'')+'</td>'+
+    '<td>'+fmtDays(l.days)+'</td><td>'+statusBadge(l.status)+(l.exception?' <span class="badge pending">Exception</span>':'')+(+l.unpaid_days>0?' <span class="badge pending">'+fmtDays(l.unpaid_days)+' unpaid</span>':'')+'</td>'+
     '<td style="white-space:normal;min-width:140px">'+esc(l.reason||'')+(l.decided_by?'<br><span class="muted">Decided by '+esc(profileNameById(l.decided_by)||l.decided_by)+'</span>':'')+'</td><td>';
     if(l.mc_path && (ownOnly || isMgmt())) h+='<button class="secondary" onclick="viewMc(\''+l.id+'\')">View MC</button>';
     if(ownOnly && (l.status==='Approved'||l.status==='Pending') && l.start_date>todayStr()) h+='<button class="danger" onclick="cancelLeave(\''+l.id+'\')">Cancel</button>';
@@ -549,7 +556,7 @@ function renderScreen(){
       '<div class="cards">'+
       '<div class="card"><span>Annual leave remaining</span><b>'+fmtDays(alRemaining(S.profile.id))+'</b><span>days</span></div>'+
       '<div class="card"><span>Childcare leave remaining</span><b>'+fmtDays(cclRemaining(S.profile.id))+'</b><span>days</span></div>'+
-      '<div class="card"><span>Medical leave remaining</span><b>'+fmtDays(mcRemaining(S.profile.id))+'</b><span>days · '+fmtDays(mc)+' taken</span></div>'+
+      '<div class="card"><span>Medical leave remaining</span><b>'+fmtDays(Math.max(0,mcRemaining(S.profile.id)))+'</b><span>days · '+fmtDays(mc)+' taken</span></div>'+
       '<div class="card"><span>Pending requests</span><b>'+pend+'</b><span>awaiting decision</span></div></div>'+
       '<div class="grid"><div>'+leaveFormHTML('ov')+'</div><div><div class="panel"><h2>My leave history</h2>'+leaveHistoryHTML(true)+'</div></div></div>';
     }
@@ -575,7 +582,7 @@ function mgmtOverview(){
   h+='<div class="panel"><h2>Pending requests</h2>';
   if(!pend.length) h+='<div class="empty">No pending requests.</div>';
   else h+='<div class="scroll"><table><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Action</th></tr>'+
-    pend.map(function(l){ var st=staffOf(l.staff_id); return '<tr><td>'+esc(st?st.name:'')+'<br><span class="muted">'+esc(st?st.title:'')+'</span></td><td>'+esc(typeShort(l.type))+(l.exception?' <span class="badge pending">Exception</span>':'')+'</td><td>'+fmtDate(l.start_date)+(l.end_date!==l.start_date?' – '+fmtDate(l.end_date):'')+(l.duration!=='FULL'?'<br>'+l.duration:'')+'</td><td>'+fmtDays(l.days)+'</td><td style="white-space:normal;min-width:140px">'+esc(l.reason||'')+'</td><td>'+
+    pend.map(function(l){ var st=staffOf(l.staff_id); return '<tr><td>'+esc(st?st.name:'')+'<br><span class="muted">'+esc(st?st.title:'')+'</span></td><td>'+esc(typeShort(l.type))+(l.exception?' <span class="badge pending">Exception</span>':'')+(+l.unpaid_days>0?' <span class="badge pending">'+fmtDays(l.unpaid_days)+' unpaid</span>':'')+'</td><td>'+fmtDate(l.start_date)+(l.end_date!==l.start_date?' – '+fmtDate(l.end_date):'')+(l.duration!=='FULL'?'<br>'+l.duration:'')+'</td><td>'+fmtDays(l.days)+'</td><td style="white-space:normal;min-width:140px">'+esc(l.reason||'')+'</td><td>'+
     '<button class="primary" onclick="decideLeave(\''+l.id+'\',\'Approved\')">Approve</button><button class="danger" onclick="decideLeave(\''+l.id+'\',\'Rejected\')">Reject</button>'+
     (l.mc_path?'<button class="secondary" onclick="viewMc(\''+l.id+'\')">View MC</button>':'')+'</td></tr>'; }).join('')+'</table></div>';
   h+='</div><div class="panel"><h2>Recent leave records</h2>';
@@ -588,8 +595,8 @@ function requestsDecidePanel(){
   var pend=S.leaves.filter(function(l){ return l.status==='Pending'; });
   if(!pend.length) return '';
   return '<div class="panel"><h2>Pending — approve / reject</h2><div class="scroll"><table><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Action</th></tr>'+
-  pend.map(function(l){ var st=staffOf(l.staff_id); return '<tr><td>'+esc(st?st.name:'')+'</td><td>'+esc(typeShort(l.type))+(l.exception?' <span class="badge pending">Exception</span>':'')+'</td><td>'+fmtDate(l.start_date)+(l.end_date!==l.start_date?' – '+fmtDate(l.end_date):'')+'</td><td>'+fmtDays(l.days)+'</td><td style="white-space:normal;min-width:140px">'+esc(l.reason||'')+'</td><td><button class="primary" onclick="decideLeave(\''+l.id+'\',\'Approved\')">Approve</button><button class="danger" onclick="decideLeave(\''+l.id+'\',\'Rejected\')">Reject</button></td></tr>'; }).join('')+'</table></div>'+
-  '<p class="footer">Approval rechecks personal overlap and paid-leave balance on the server. Approving a CCL exception intentionally permits restricted-group overlap. The deciding manager’s name is recorded.</p></div>';
+  pend.map(function(l){ var st=staffOf(l.staff_id); return '<tr><td>'+esc(st?st.name:'')+'</td><td>'+esc(typeShort(l.type))+(l.exception?' <span class="badge pending">Exception</span>':'')+(+l.unpaid_days>0?' <span class="badge pending">'+fmtDays(l.unpaid_days)+' unpaid</span>':'')+'</td><td>'+fmtDate(l.start_date)+(l.end_date!==l.start_date?' – '+fmtDate(l.end_date):'')+'</td><td>'+fmtDays(l.days)+'</td><td style="white-space:normal;min-width:140px">'+esc(l.reason||'')+'</td><td><button class="primary" onclick="decideLeave(\''+l.id+'\',\'Approved\')">Approve</button><button class="danger" onclick="decideLeave(\''+l.id+'\',\'Rejected\')">Reject</button></td></tr>'; }).join('')+'</table></div>'+
+  '<p class="footer">Approval rechecks personal overlap and paid-leave balance on the server. Approving a CCL exception intentionally permits restricted-group overlap. MC over the cap shows its unpaid days; approving it makes those days unpaid in payroll. The deciding manager’s name is recorded.</p></div>';
 }
 async function decideLeave(id, decision){
   if(!confirm(decision+' this leave request?')) return;
@@ -686,14 +693,21 @@ function rateFor(empId, month){
   return best? +best.gross : null;
 }
 function autoUplDays(empId, month){
+  // Unpaid days: all of approved UPL, plus the over-cap excess of approved
+  // MC (paid days come first, so the excess falls on the last days).
   var total=0;
   S.leaves.forEach(function(l){
-    if(l.staff_id!==empId || l.type!=='UL' || l.status!=='Approved') return;
+    if(l.staff_id!==empId || l.status!=='Approved') return;
+    var unpaidTotal = l.type==='UL' ? (+l.days||0) : (l.type==='MC' ? (+l.unpaid_days||0) : 0);
+    if(unpaidTotal<=0) return;
+    var paidPortion=(+l.days||0)-unpaidTotal, seen=0;
     datesInRange(parseYMD(l.start_date), parseYMD(l.end_date)).forEach(function(ds){
-      if(ds.slice(0,7)!==month) return;
       var d=parseYMD(ds);
-      if(l.duration==='FULL'){ if(isWeekday(d)) total+=1; }
-      else if(isWeekday(d)) total+=0.5;
+      if(!isWeekday(d)) return;
+      var dayVal=l.duration==='FULL'?1:0.5;
+      var unpaidHere=Math.min(dayVal, Math.max(0, seen+dayVal-paidPortion));
+      seen+=dayVal;
+      if(ds.slice(0,7)===month) total+=unpaidHere;
     });
   });
   return round2(total);
