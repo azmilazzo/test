@@ -902,8 +902,8 @@ function usersHTML(){
   '<div class="field"><label for="u-name">Name</label><input id="u-name" required></div>'+
   '<div class="field"><label for="u-username">Username</label><input id="u-username" required></div></div>'+
   '<div class="two"><div class="field"><label for="u-email">Email</label><input id="u-email" type="email" required></div>'+
-  '<div class="field"><label for="u-role">Role</label><select id="u-role" onchange="onRoleChange()"><option value="">Select role</option><option>Director</option><option>Operation Manager</option><option>Marketing Manager</option><option>Manager</option><option>CSO</option><option>Admin</option></select><span class="muted" id="u-access"></span></div></div>'+
-  '<div class="two"><div class="field"><label for="u-title">Job title</label><input id="u-title" list="title-suggestions" required placeholder="Pick or type"><datalist id="title-suggestions"><option value="Director"></option><option value="Operation Manager"></option><option value="Marketing Manager"></option><option value="Manager"></option><option value="CSO"></option><option value="Admin"></option></datalist></div>'+
+  '<div class="field"><label for="u-role">Role</label><select id="u-role"><option value="staff">Staff</option><option value="management">Management</option></select></div></div>'+
+  '<div class="two"><div class="field"><label for="u-title">Job title</label><input id="u-title" required></div>'+
   '<div class="field"><label for="u-password">Temporary password (min 8 characters)</label><input id="u-password" type="password" autocomplete="new-password" required></div></div>'+
   '<div class="notice" id="u-notice"></div><button class="primary">Create login</button></form></div>';
   h+='<div class="panel"><h2>Existing users</h2><div id="users-list"></div><div class="notice" id="users-notice"></div></div>';
@@ -934,19 +934,13 @@ async function loadUsersList(){
     return row+'</tr>';
   }).join('')+'</table></div>';
 }
-function accessForRole(role){ return (role==='Director'||role==='Operation Manager') ? 'management' : 'staff'; }
-function onRoleChange(){
-  var role=$('u-role').value;
-  if(role) $('u-title').value=role;
-  $('u-access').textContent = role ? (accessForRole(role)==='management' ? 'Management access' : 'Staff access') : '';
-}
 async function createUser(ev){
   ev.preventDefault();
   var name=$('u-name').value.trim(), username=$('u-username').value.trim().toLowerCase(),
-      email=$('u-email').value.trim(), position=$('u-role').value, role=accessForRole($('u-role').value), title=$('u-title').value.trim(),
+      email=$('u-email').value.trim(), role=$('u-role').value, title=$('u-title').value.trim(),
       password=$('u-password').value;
   var err='';
-  if(!name||!username||!email||!position||!title||!password) err='All fields are required.';
+  if(!name||!username||!email||!title||!password) err='All fields are required.';
   else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err='Enter a valid email address.';
   else if(!/^[a-z0-9._-]{3,32}$/.test(username)) err='Username must be 3–32 characters: letters, numbers, dots, underscores and hyphens only.';
   else if(password.length<8) err='Temporary password must be at least 8 characters.';
@@ -955,7 +949,7 @@ async function createUser(ev){
   var r=await sb.functions.invoke('manage-user',{body:{action:'create', name:name, username:username, email:email, password:password, role:role, title:title}});
   if(r.error || (r.data && r.data.error)){ setNotice('u-notice','error', await fnErrorMessage(r)); return; }
   setNotice('u-notice','','Login created for '+name+', username '+username+'. Hand the temporary password to them directly.'+(role==='staff'?' Set their leave entitlements on the Employees tab.':''));
-  $('u-name').value=''; $('u-username').value=''; $('u-email').value=''; $('u-title').value=''; $('u-password').value=''; $('u-role').value=''; $('u-access').textContent='';
+  $('u-name').value=''; $('u-username').value=''; $('u-email').value=''; $('u-title').value=''; $('u-password').value='';
   await loadAll(); loadUsersList();
 }
 async function resetUserPassword(userId, name){
