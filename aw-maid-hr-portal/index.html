@@ -87,10 +87,11 @@ function isMgmt(){ return S.profile && (S.profile.role==='management' || S.profi
 function isSuper(){ return S.profile && S.profile.role==='super_admin'; }
 function profileNameById(id){ if(!id) return null; var p=null; (S.allProfiles||[]).forEach(function(x){ if(x.id===id) p=x; }); if(p) return p.name; var st=staffOf(id); return st?st.name:null; }
 function staffOf(id){ for(var i=0;i<S.staff.length;i++) if(S.staff[i].id===id) return S.staff[i]; return null; }
-function entOf(id){ return S.ent[id]||{al:0,ccl:0,carry_al:0,closing_al:0,closing_ccl:0}; }
+function entOf(id){ return S.ent[id]||{al:0,ccl:0,carry_al:0,mc:14,closing_al:0,closing_ccl:0}; }
 function approvedDays(staffId, type){ var n=0; S.leaves.forEach(function(l){ if(l.staff_id===staffId && l.type===type && l.status==='Approved') n+=+l.days||0; }); return n; }
 function alRemaining(id){ var e=entOf(id); return round2((+e.al||0)+(+e.carry_al||0)-approvedDays(id,'AL')); }
 function cclRemaining(id){ var e=entOf(id); return round2((+e.ccl||0)-approvedDays(id,'CCL')); }
+function mcRemaining(id){ var e=entOf(id); return round2((e.mc==null?14:+e.mc)-approvedDays(id,'MC')); }
 
 /* ---------- auth ---------- */
 async function loadProfileOrCreate(user){
@@ -243,7 +244,7 @@ function renderLogin(errMsg){
 /* ---------- shell ---------- */
 function tabsFor(){
   if(isSuper()) return ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips','Users'];
-  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips'] : ['Overview','My Leave','My Payslips'];
+  return isMgmt() ? ['Overview','Requests','Calendar','Employees','Leave Rules','Payroll','Payslips'] : ['Overview','My Payslips'];
 }
 function render(){
   var p=S.profile; if(!p){ renderLogin(''); return; }
@@ -440,8 +441,8 @@ function validateLeaveForm(prefix){
           });
         }
       }
-      if(!err && (type==='AL'||type==='CCL')){
-        var bal = type==='AL'? alRemaining(S.profile.id) : cclRemaining(S.profile.id);
+      if(!err && (type==='AL'||type==='CCL'||type==='MC')){
+        var bal = type==='AL'? alRemaining(S.profile.id) : type==='CCL'? cclRemaining(S.profile.id) : mcRemaining(S.profile.id);
         if(days>bal) err='Insufficient '+type+' balance: '+fmtDays(days)+' day(s) requested, '+fmtDays(bal)+' remaining.';
       }
     }
@@ -548,16 +549,15 @@ function renderScreen(){
       '<div class="cards">'+
       '<div class="card"><span>Annual leave remaining</span><b>'+fmtDays(alRemaining(S.profile.id))+'</b><span>days</span></div>'+
       '<div class="card"><span>Childcare leave remaining</span><b>'+fmtDays(cclRemaining(S.profile.id))+'</b><span>days</span></div>'+
-      '<div class="card"><span>Medical leave taken</span><b>'+fmtDays(mc)+'</b><span>days in 2027</span></div>'+
+      '<div class="card"><span>Medical leave remaining</span><b>'+fmtDays(mcRemaining(S.profile.id))+'</b><span>days · '+fmtDays(mc)+' taken</span></div>'+
       '<div class="card"><span>Pending requests</span><b>'+pend+'</b><span>awaiting decision</span></div></div>'+
       '<div class="grid"><div>'+leaveFormHTML('ov')+'</div><div><div class="panel"><h2>My leave history</h2>'+leaveHistoryHTML(true)+'</div></div></div>';
     }
-    else if(t==='My Leave') el.innerHTML='<div class="grid"><div>'+leaveFormHTML('my')+'</div><div><div class="panel"><h2>My leave history</h2>'+leaveHistoryHTML(true)+'</div></div></div>';
     else if(t==='My Payslips') el.innerHTML=staffPayslipsHTML();
     else el.innerHTML='';
   }
   // validate any leave form present (keeps submit disabled until valid)
-  ['ov','my'].forEach(function(p){ if($(p+'-type')) validateLeaveForm(p); });
+  ['ov'].forEach(function(p){ if($(p+'-type')) validateLeaveForm(p); });
   if(t==='Payroll' && isMgmt() && S.payEdit) showPayEdit(S.payEdit);
 }
 
@@ -607,7 +607,7 @@ function exportLeaveCSV(){
 
 /* ----- management: employees ----- */
 function employeesHTML(){
-  var h='<div class="panel"><h2>Employees — 2027 entitlements</h2><div class="scroll"><table><tr><th>Employee name</th><th>Job title</th><th>2026 AL balance</th><th>AL carry-forward</th><th>2027 AL</th><th>Total AL</th><th>2026 CCL balance</th><th>2027 CCL</th><th></th></tr>';
+  var h='<div class="panel"><h2>Employees — 2027 entitlements</h2><div class="scroll"><table><tr><th>Employee name</th><th>Job title</th><th>2026 AL balance</th><th>AL carry-forward</th><th>2027 AL</th><th>Total AL</th><th>2026 CCL balance</th><th>2027 CCL</th><th>MC cap</th><th></th></tr>';
   S.staff.forEach(function(st){
     var e=entOf(st.id);
     h+='<tr><td><input id="emp-name-'+st.id+'" value="'+esc(st.name)+'" style="min-width:110px"></td>'+
@@ -618,9 +618,10 @@ function employeesHTML(){
     '<td><b>'+fmtDays((+e.al||0)+(+e.carry_al||0))+'</b></td>'+
     '<td>'+fmtDays(e.closing_ccl)+'</td>'+
     '<td><input id="emp-ccl-'+st.id+'" class="num" type="number" min="0" max="365" step="1" value="'+(+e.ccl||0)+'"></td>'+
+    '<td><input id="emp-mc-'+st.id+'" class="num" type="number" min="0" max="365" step="1" value="'+(e.mc==null?14:+e.mc)+'"></td>'+
     '<td><button class="primary" onclick="saveEmployee(\''+st.id+'\')">Save</button></td></tr>';
   });
-  h+='</table></div><p class="footer">2026 closing balances are read-only reference figures. Total AL = 2027 AL + carry-forward. Names/titles are required; AL/CCL are whole days 0–365; carry-forward 0–365 in 0.5 steps. Job titles are normalised to match existing titles (same capitalisation). New people are added on the Users tab (super admin); set their entitlements here afterwards.</p><div class="notice" id="emp-notice"></div></div>';
+  h+='</table></div><p class="footer">2026 closing balances are read-only reference figures. Total AL = 2027 AL + carry-forward. Names/titles are required; AL/CCL/MC cap are whole days 0–365; carry-forward 0–365 in 0.5 steps. Job titles are normalised to match existing titles (same capitalisation). New people are added on the Users tab (super admin); set their entitlements here afterwards.</p><div class="notice" id="emp-notice"></div></div>';
   return h;
 }
 function normaliseTitle(t){
@@ -632,17 +633,18 @@ function normaliseTitle(t){
 }
 async function saveEmployee(id){
   var name=$('emp-name-'+id).value.trim(), title=normaliseTitle($('emp-title-'+id).value);
-  var carry=parseFloat($('emp-carry-'+id).value), al=parseFloat($('emp-al-'+id).value), ccl=parseFloat($('emp-ccl-'+id).value);
+  var carry=parseFloat($('emp-carry-'+id).value), al=parseFloat($('emp-al-'+id).value), ccl=parseFloat($('emp-ccl-'+id).value), mc=parseFloat($('emp-mc-'+id).value);
   var err='';
   if(!name) err='Name is required.';
   else if(!title) err='Job title is required.';
   else if(isNaN(carry)||carry<0||carry>365||Math.round(carry*2)!==carry*2) err='Carry-forward must be 0–365 in 0.5 steps.';
   else if(isNaN(al)||al<0||al>365||Math.round(al)!==al) err='2027 AL must be a whole number of days, 0–365.';
   else if(isNaN(ccl)||ccl<0||ccl>365||Math.round(ccl)!==ccl) err='2027 CCL must be a whole number of days, 0–365.';
+  else if(isNaN(mc)||mc<0||mc>365||Math.round(mc)!==mc) err='MC cap must be a whole number of days, 0–365.';
   if(err){ setNotice('emp-notice','error',err); return; }
   var r1=await sb.from('profiles').update({name:name, title:title}).eq('id',id);
   if(r1.error){ setNotice('emp-notice','error', r1.error.message); return; }
-  var r2=await sb.from('entitlements').upsert({profile_id:id, year:2027, al:al, ccl:ccl, carry_al:carry},{onConflict:'profile_id,year'});
+  var r2=await sb.from('entitlements').upsert({profile_id:id, year:2027, al:al, ccl:ccl, carry_al:carry, mc:mc},{onConflict:'profile_id,year'});
   if(r2.error){ setNotice('emp-notice','error', r2.error.message); return; }
   S.flash='Saved '+name+'.'; await refresh();
 }
