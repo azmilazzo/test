@@ -62,7 +62,7 @@ function weekdaysInMonth(ym){ var p=ym.split('-'), y=+p[0], m=+p[1]-1, n=0; var 
 function round2(n){ return Math.round(n*100)/100; }
 function fmtMoney(n){ return (n==null||isNaN(n)) ? 'Not set' : round2(n).toLocaleString('en-SG',{minimumFractionDigits:2, maximumFractionDigits:2}); }
 function fmtDays(n){ if(n==null||isNaN(n)) return '—'; return (Math.round(n*2)/2).toString(); }
-function monthOptions(sel){ var out=''; for(var m=1;m<=12;m++){ var v='2027-'+pad(m); out+='<option value="'+v+'"'+(v===sel?' selected':'')+'>'+fmtMonth(v)+'</option>'; } return out; }
+function monthOptions(sel){ var out=''; [2026,2027].forEach(function(y){ for(var m=1;m<=12;m++){ var v=y+'-'+pad(m); out+='<option value="'+v+'"'+(v===sel?' selected':'')+'>'+fmtMonth(v)+'</option>'; } }); return out; }
 function csvCell(v){ var s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }
 function downloadCSV(filename, rows){ var csv=rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'); var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function noticeHtml(kind, msg){ if(!msg) return ''; return '<div class="notice'+(kind==='error'?' error':kind==='warn'?' warn':'')+'">'+esc(msg)+'</div>'; }
@@ -73,8 +73,9 @@ function typeShort(t){ return t==='UL'?'UPL':t; }
 function statusBadge(s){ return '<span class="badge '+s.toLowerCase()+'">'+esc(s)+'</span>'; }
 
 /* ---------- state ---------- */
+function defaultMonth(){ var v=todayStr().slice(0,7); return v<'2026-01' ? '2026-01' : (v>'2027-12' ? '2027-12' : v); }
 var S = {
-  profile:null, tab:'Overview', calMonth:'2027-01', payMonth:'2027-01',
+  profile:null, tab:'Overview', calMonth:defaultMonth(), payMonth:defaultMonth(),
   staff:[], allProfiles:[], ent:{}, leaves:[], rules:[], pair:{enabled:true, employee_a:null, employee_b:null},
   rates:[], overrides:[], payslips:[],
   calByMonth:{}, calRpc:null, // team-calendar RPC: null=untried, true=works, false=missing (fallback to own rows)
@@ -197,11 +198,11 @@ async function loadTeamCalendarMonth(month){
 }
 async function loadTeamCalendar(){
   // Current month first (detects a missing RPC with one call); then the rest
-  // of 2027 in parallel so the leave form's clash warning sees the whole year.
+  // of 2026/2027 in parallel so the leave form's clash warning sees both years.
   var ok=await loadTeamCalendarMonth(S.calMonth);
   if(!ok) return;
   var months=[];
-  for(var m=1;m<=12;m++){ var ym='2027-'+pad(m); if(!S.calByMonth[ym]) months.push(ym); }
+  [2026,2027].forEach(function(y){ for(var m=1;m<=12;m++){ var ym=y+'-'+pad(m); if(!S.calByMonth[ym]) months.push(ym); } });
   await Promise.all(months.map(function(ym){ return loadTeamCalendarMonth(ym); }));
 }
 function calEventsAll(){
@@ -309,8 +310,8 @@ function leaveFormHTML(prefix){
   ['AL','CCL','MC','UL','HL','BDL','ML','CPL'].map(function(t){ return '<option value="'+t+'">'+typeLabel(t)+'</option>'; }).join('')+'</select></div>'+
   '<div class="two"><div class="field"><label for="'+prefix+'-dur">Duration</label><select id="'+prefix+'-dur" onchange="onLeaveDurChange(\''+prefix+'\')"><option value="FULL">Full day</option><option value="AM">Half day — AM</option><option value="PM">Half day — PM</option></select></div>'+
   '<div class="field"><label>Working days</label><div id="'+prefix+'-count" style="padding:9px 0">—</div></div></div>'+
-  '<div class="two"><div class="field"><label for="'+prefix+'-start">Start date</label><div class="datewrap"><input id="'+prefix+'-start" type="date" min="2027-01-01" max="2027-12-31" required onchange="onLeaveDatesChange(\''+prefix+'\')"><span class="pickdate">📅<input type="date" tabindex="-1" onchange="syncPicker(\''+prefix+'\',this.value)"></span></div></div>'+
-  '<div class="field"><label for="'+prefix+'-end">End date</label><div class="datewrap"><input id="'+prefix+'-end" type="date" min="2027-01-01" max="2027-12-31" required onchange="onLeaveDatesChange(\''+prefix+'\')"><span class="pickdate">📅<input type="date" tabindex="-1" onchange="syncPickerEnd(\''+prefix+'\',this.value)"></span></div></div></div>'+
+  '<div class="two"><div class="field"><label for="'+prefix+'-start">Start date</label><div class="datewrap"><input id="'+prefix+'-start" type="date" min="2026-01-01" max="2027-12-31" required onchange="onLeaveDatesChange(\''+prefix+'\')"><span class="pickdate">📅<input type="date" tabindex="-1" onchange="syncPicker(\''+prefix+'\',this.value)"></span></div></div>'+
+  '<div class="field"><label for="'+prefix+'-end">End date</label><div class="datewrap"><input id="'+prefix+'-end" type="date" min="2026-01-01" max="2027-12-31" required onchange="onLeaveDatesChange(\''+prefix+'\')"><span class="pickdate">📅<input type="date" tabindex="-1" onchange="syncPickerEnd(\''+prefix+'\',this.value)"></span></div></div></div>'+
   '<div class="field"><label for="'+prefix+'-reason">Reason <span class="muted" id="'+prefix+'-reason-hint">(optional)</span></label><textarea id="'+prefix+'-reason" rows="2" oninput="validateLeaveForm(\''+prefix+'\')"></textarea></div>'+
   '<div class="field hidden" id="'+prefix+'-mcwrap"><label for="'+prefix+'-mc">MC photo (required — JPG, PNG or WebP, max 2 MB)</label><input id="'+prefix+'-mc" type="file" accept="image/jpeg,image/png,image/webp" onchange="onMcFile(\''+prefix+'\',this)"><img id="'+prefix+'-thumb" class="thumb hidden" alt="MC preview"><div class="muted" id="'+prefix+'-mcstatus"></div></div>'+
   '<div class="notice" id="'+prefix+'-notice"></div>'+
@@ -350,8 +351,8 @@ function validateLeaveForm(prefix){
   var note=$(prefix+'-notice'), warn=$(prefix+'-cclwarn'), btn=$(prefix+'-submit'), cnt=$(prefix+'-count');
   var err='', days=0, cclClash=false, softClashName='';
   var sd=parseYMD(s), ed=parseYMD(e);
-  if(!sd || !ed){ err='Choose a start and end date in 2027.'; }
-  else if(sd.getFullYear()!==2027 || ed.getFullYear()!==2027){ err='Leave dates must be in 2027.'; }
+  if(!sd || !ed){ err='Choose a start and end date.'; }
+  else if([2026,2027].indexOf(sd.getFullYear())===-1 || [2026,2027].indexOf(ed.getFullYear())===-1){ err='Leave dates must be in 2026 or 2027.'; }
   else if(sd>ed){ err='Start date must be on or before the end date.'; }
   else if(dur!=='FULL' && s!==e){ err='Half-day leave is one weekday only.'; }
   else {
