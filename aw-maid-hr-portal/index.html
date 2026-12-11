@@ -879,6 +879,16 @@ function staffPayslipsHTML(){
 }
 
 /* ----- super admin: Users (admin-created logins) ----- */
+async function fnErrorMessage(r){
+  // On a non-2xx reply supabase-js leaves data null and puts the raw
+  // response on error.context — read the function's real error from it
+  // instead of showing "Edge Function returned a non-2xx status code".
+  if(r.data && r.data.error) return r.data.error;
+  if(r.error && r.error.context && r.error.context.json){
+    try { var b=await r.error.context.json(); if(b && b.error) return b.error; } catch(e){}
+  }
+  return (r.error && r.error.message) || 'Something went wrong. Please try again.';
+}
 function usersHTML(){
   var h='<div class="panel"><h2>Create user login</h2>'+
   '<p class="muted">Logins are created here by the super admin and handed to the member directly with a temporary password — no email is sent. The member signs in with their username or email, then sets their own password via “Change password” in the header. Email invites are a later real-use option (they need the agency’s own sender connected with custom SMTP).</p>'+
@@ -900,7 +910,7 @@ async function loadUnlinkedProfiles(){
   var sel=$('u-link'); if(!sel) return;
   // People with a profile but no login yet (auth_user_id NULL) — e.g. added
   // via the Employees tab. Linking one carries their entitlements over.
-  var q=await sb.from('profiles').select('id,name,title,role').is('auth_user_id', null).order('name');
+  var q=await sb.from('profiles').select('id,name,title,role,username').is('auth_user_id', null).order('name');
   if(q.error){ S.linkSupported=false; var n=$('u-link-note'); if(n) n.textContent='Linking to an existing person needs the database update (profiles are not decoupled yet) — create the login as a new person for now.'; return; }
   S.linkSupported=true;
   S.unlinked=q.data||[];
@@ -910,13 +920,15 @@ function onUserLinkChange(){
   var sel=$('u-link'); if(!sel) return;
   var id=sel.value||null; S.linkProfileId=id;
   var p=null; (S.unlinked||[]).forEach(function(x){ if(x.id===id) p=x; });
-  var nameEl=$('u-name'), titleEl=$('u-title'), roleEl=$('u-role');
+  var nameEl=$('u-name'), titleEl=$('u-title'), roleEl=$('u-role'), usernameEl=$('u-username');
   if(p){
-    // Linked person's details are locked to their profile's values.
+    // Linked person's details are locked to their profile's values; their
+    // seeded username is pre-filled (it is already reserved for them).
     nameEl.value=p.name; titleEl.value=p.title||''; roleEl.value=p.role;
+    if(p.username) usernameEl.value=p.username;
     nameEl.disabled=true; titleEl.disabled=true; roleEl.disabled=true;
   } else {
-    nameEl.value=''; titleEl.value=''; roleEl.value='staff';
+    nameEl.value=''; titleEl.value=''; roleEl.value='staff'; usernameEl.value='';
     nameEl.disabled=false; titleEl.disabled=false; roleEl.disabled=false;
   }
 }
@@ -928,7 +940,7 @@ async function loadUsersList(){
   if(!rows.length){ box.innerHTML='<div class="empty">No users yet.</div>'; return; }
   box.innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Username</th><th>Job title</th><th>Role</th><th>Login</th><th>New temporary password</th><th></th></tr>'+
   rows.map(function(u){
-    var linked = u.auth_user_id ? true : !!u.username; // legacy rows: id == auth id, username set
+    var linked = !!u.auth_user_id; // seeded profiles carry a username before their login exists
     var row='<tr><td>'+esc(u.name)+'</td><td>'+esc(u.username||'')+'</td><td>'+esc(u.title||'')+'</td><td>'+esc(u.role)+'</td><td>'+(linked?'Linked':'No login')+'</td>';
     if(linked){
       row+='<td><input id="reset-pw-'+u.id+'" type="password" placeholder="Min 8 characters" style="min-width:160px" autocomplete="new-password"></td>'+
@@ -947,13 +959,12 @@ async function createUser(ev){
   var err='';
   if(!name||!username||!email||!title||!password) err='All fields are required.';
   else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err='Enter a valid email address.';
-  else if(!/^[a-z0-9._-]+$/.test(username)) err='Username may only contain letters, numbers, dots, underscores and hyphens.';
+  else if(!/^[a-z0-9._-]{3,32}$/.test(username)) err='Username must be 3–32 characters: letters, numbers, dots, underscores and hyphens only.';
   else if(password.length<8) err='Temporary password must be at least 8 characters.';
   if(err){ setNotice('u-notice','error',err); return; }
   setNotice('u-notice','','Creating login…');
   var r=await sb.functions.invoke('manage-user',{body:{action:'create', profile_id:S.linkProfileId||null, name:name, username:username, email:email, password:password, role:role, title:title}});
-  if(r.error){ setNotice('u-notice','error', (r.data&&r.data.error)||r.error.message); return; }
-  if(r.data && r.data.error){ setNotice('u-notice','error', r.data.error); return; }
+  if(r.error || (r.data && r.data.error)){ setNotice('u-notice','error', await fnErrorMessage(r)); return; }
   setNotice('u-notice','','Login created for '+name+', username '+username+'. Hand the temporary password to them directly.');
   $('u-password').value='';
   S.linkProfileId=null;
@@ -969,8 +980,7 @@ async function resetUserPassword(userId, name){
   var u=null; (S.usersList||[]).forEach(function(x){ if(x.id===userId) u=x; });
   var authId=(u && u.auth_user_id) || userId;
   var r=await sb.functions.invoke('manage-user',{body:{action:'reset-password', user_id:authId, new_password:pw}});
-  if(r.error){ setNotice('users-notice','error', (r.data&&r.data.error)||r.error.message); return; }
-  if(r.data && r.data.error){ setNotice('users-notice','error', r.data.error); return; }
+  if(r.error || (r.data && r.data.error)){ setNotice('users-notice','error', await fnErrorMessage(r)); return; }
   setNotice('users-notice','','Password reset for '+name+'. Hand the new temporary password to them directly.');
   pwEl.value='';
 }
