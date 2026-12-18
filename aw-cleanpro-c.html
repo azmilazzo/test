@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style C — Corporate & Trusted | A.W. CleanPro Services Pte Ltd — Cleaning Services Singapore</title>
+<meta name="description" content="Professional residential, office, retail, F&B and post-renovation cleaning across Singapore. Trained crew, flexible plans, one-time or recurring.">
+<style>
+:root{
+  --navy:#0a2a5e; --navy2:#0d3a7d; --blue:#0e7bd6; --sky:#e8f3fc; --sky2:#f4f9fe;
+  --ink:#16283f; --muted:#5a6b80; --line:#d7e4f2; --green:#1faa55; --wa:#25d366;
+  --radius:16px; --shadow:0 6px 24px rgba(10,42,94,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff;line-height:1.55}
+img{max-width:100%}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{color:var(--navy);line-height:1.2}
+section{padding:64px 0}
+.sec-head{text-align:center;max-width:680px;margin:0 auto 40px}
+.sec-head h2{font-size:32px;margin-bottom:10px}
+.sec-head p{color:var(--muted)}
+.kicker{display:inline-block;background:var(--sky);color:var(--navy2);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:14px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:18px;padding:10px 0}
+.hd .logo{height:52px;width:auto}
+nav.main{display:flex;gap:22px;margin-left:auto}
+nav.main a{color:var(--ink);font-weight:600;font-size:15px}
+nav.main a:hover{color:var(--blue)}
+.hd-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+nav.main + .hd-actions{margin-left:0}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:7px 12px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.lang button.active{background:var(--navy);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font-weight:700;border-radius:999px;padding:12px 22px;font-size:15px;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--navy2));color:#fff}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn-sm{padding:9px 16px;font-size:14px}
+.burger{display:none;background:none;border:0;font-size:26px;color:var(--navy);cursor:pointer;margin-left:auto}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--sky2) 0%,var(--sky) 55%,#d6ebfb 100%);padding:72px 0 56px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.hero h1{font-size:44px;margin-bottom:16px}
+.hero h1 .hl{color:var(--blue)}
+.hero p.lead{font-size:18px;color:var(--muted);margin-bottom:26px;max-width:540px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:540px}
+.trust div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;font-weight:600;color:var(--navy2)}
+.trust .ic{flex:0 0 22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:1px}
+.hero-card{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:26px}
+.hero-card h3{font-size:19px;margin-bottom:16px}
+.rate-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rate-row:last-of-type{border-bottom:0}
+.rate-row b{color:var(--navy);font-size:17px;white-space:nowrap}
+.rate-row span{color:var(--muted);font-size:13px;display:block}
+.hero-card .note{font-size:13px;color:var(--muted);margin-top:14px}
+/* services */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 2px 10px rgba(10,42,94,.05);display:flex;flex-direction:column}
+.card .ic{width:52px;height:52px;border-radius:14px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card .from{color:var(--blue);font-weight:800;font-size:17px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:14.5px;margin-bottom:14px}
+.card ul{list-style:none;margin-bottom:20px}
+.card li{font-size:14px;padding:4px 0 4px 22px;position:relative;color:var(--ink)}
+.card li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}
+.card .btn{margin-top:auto;align-self:flex-start}
+/* pricing */
+#pricing{background:var(--sky2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+.tabs button{border:1.5px solid var(--line);background:#fff;color:var(--navy2);font-weight:700;font-size:14.5px;padding:10px 18px;border-radius:999px;cursor:pointer}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.price-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:0 2px 10px rgba(10,42,94,.05)}
+.price-panel.active{display:block}
+.price-panel h3{font-size:21px;margin-bottom:6px}
+.price-panel .sub{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--navy);background:var(--sky);padding:11px 14px;font-size:13.5px;letter-spacing:.03em}
+td{padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.price{font-weight:800;color:var(--navy);white-space:nowrap;text-align:right}
+th:last-child{text-align:right}
+.panel-note{font-size:13.5px;color:var(--muted);margin-top:16px}
+.scope{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.scope h4{color:var(--navy);font-size:15.5px;margin-bottom:10px}
+.scope ul{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:6px 26px}
+.scope li{font-size:14px;color:var(--muted);padding-left:20px;position:relative}
+.scope li::before{content:"•";position:absolute;left:4px;color:var(--blue);font-weight:800}
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.step{text-align:center;padding:8px}
+.step .num{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy2));color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.step h3{font-size:17.5px;margin-bottom:8px}
+.step p{color:var(--muted);font-size:14.5px}
+/* booking */
+#booking{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%)}
+#booking h2,#booking .sec-head p{color:#fff}
+#booking .sec-head p{opacity:.85}
+#booking .kicker{background:rgba(255,255,255,.15);color:#fff}
+.book-grid{display:grid;grid-template-columns:1fr 360px;gap:26px;align-items:start}
+.book-form{background:#fff;border-radius:20px;padding:30px;box-shadow:var(--shadow)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:15px;font-family:inherit;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--sky)}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.field .err{font-size:12.5px;color:#c62828;margin-top:5px;display:none}
+.summary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:26px;color:#fff;position:sticky;top:96px}
+.summary h3{color:#fff;font-size:18px;margin-bottom:14px}
+.summary .srow{display:flex;justify-content:space-between;gap:14px;font-size:14.5px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.summary .srow span:first-child{opacity:.75}
+.summary .srow span:last-child{font-weight:700;text-align:right}
+.summary .est{font-size:26px;font-weight:800;margin:16px 0 4px}
+.summary .est-note{font-size:13px;opacity:.8;margin-bottom:18px}
+.summary .btn{width:100%;justify-content:center}
+/* faq */
+.faq{max-width:800px;margin:0 auto}
+.faq details{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff;overflow:hidden}
+.faq summary{cursor:pointer;font-weight:700;color:var(--navy);padding:17px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;color:var(--blue);font-weight:400}
+.faq details[open] summary::after{content:"–"}
+.faq .a{padding:0 20px 18px;color:var(--muted);font-size:15px}
+/* contact */
+#contact{background:var(--sky2)}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:900px;margin:0 auto}
+.contact-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center}
+.contact-card .ic{font-size:30px;margin-bottom:12px}
+.contact-card h3{font-size:16.5px;margin-bottom:6px}
+.contact-card p{color:var(--muted);font-size:14.5px}
+.contact-card a{font-weight:800;font-size:16.5px}
+footer{background:var(--navy);color:#cfe2f5;padding:40px 0 30px;font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap}
+footer .logo{height:56px;background:#fff;border-radius:10px;padding:6px 10px}
+footer a{color:#fff}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.copyright{border-top:1px solid rgba(255,255,255,.18);margin-top:26px;padding-top:18px;font-size:13px;opacity:.75}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(max-width:960px){
+  nav.main{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:16px 20px;border-bottom:1px solid var(--line);gap:14px}
+  nav.main.open{display:flex}
+  .burger{display:block}
+  .hd-actions{margin-left:0}
+  .hero-grid,.book-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:34px}
+  .summary{position:static}
+}
+@media(max-width:600px){
+  section{padding:46px 0}
+  .cards,.contact-grid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .scope ul{grid-template-columns:1fr}
+  .hero h1{font-size:29px}
+  .sec-head h2{font-size:26px}
+  .hd .logo{height:42px}
+  .btn-book-hd{display:none}
+  .price-panel,.book-form{padding:20px}
+  td,th{padding:9px 8px;font-size:14px}
+}
+
+/* ===== Style C: Corporate & Trusted (Coinbase / Chase) ===== */
+:root{--navy:#0a1f44;--navy2:#0b3d91;--blue:#0052ff;--sky:#eef3fb;--sky2:#f7f9fc;--line:#d5deeb;--radius:8px;--shadow:0 4px 16px rgba(10,31,68,.10)}
+body{color:#1a2433}
+header{background:#0a1f44;border-bottom:0}
+header nav.main a{color:#dbe6f7}
+header nav.main a:hover{color:#fff}
+header .logo{background:#fff;border-radius:6px;padding:4px 8px}
+.lang{border-color:rgba(255,255,255,.35)}
+.lang button{background:transparent;color:#c9d8f2}
+.lang button.active{background:#fff;color:#0a1f44}
+.burger{color:#fff}
+.hero{background:linear-gradient(120deg,#0a1f44 0%,#0b3d91 70%,#0052ff 130%);padding:80px 0 64px}
+.hero h1{color:#fff;font-size:46px;letter-spacing:-.015em}
+.hero h1 .hl{color:#7db4ff}
+.hero p.lead{color:#c9d8f2}
+.kicker{background:rgba(255,255,255,.12);color:#fff;border-radius:4px}
+.trust div{color:#e6eefb}
+.trust .ic{background:#0052ff;border-radius:4px}
+.btn{border-radius:8px;padding:14px 26px}
+.btn-primary{background:#0052ff}
+.btn-ghost{border-radius:8px}
+.hero-card{border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card{border-radius:10px;border-top:4px solid #0052ff}
+.card .ic{border-radius:8px;background:#eef3fb}
+.sec-head h2{font-size:34px}
+.tabs button{border-radius:8px}
+.tabs button.active{background:#0a1f44;border-color:#0a1f44}
+.price-panel{border-radius:10px}
+th{background:#0a1f44;color:#fff}
+.step .num{border-radius:10px;background:#0a1f44}
+#booking{background:#0a1f44}
+.book-form{border-radius:10px}
+.field input,.field select,.field textarea{border-radius:6px}
+.summary{border-radius:10px}
+.faq details{border-radius:8px}
+.contact-card{border-radius:10px}
+footer{background:#071633}
+.statsbar{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.statsbar div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:18px;text-align:center;color:#fff}
+.statsbar b{display:block;font-size:26px}
+.statsbar span{font-size:13px;color:#c9d8f2}
+@media(max-width:700px){.statsbar{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a href="#top"><img class="logo" src="data:image/jpeg;base64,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" alt="A.W. CleanPro Services Pte Ltd"></a>
+    <button class="burger" onclick="document.getElementById('mainnav').classList.toggle('open')" aria-label="Menu">☰</button>
+    <nav class="main" id="mainnav">
+      <a href="#services" data-i18n="nav_services">Services</a>
+      <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+      <a href="#how" data-i18n="nav_how">How It Works</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="hd-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" class="active" onclick="setLang('en')">EN</button>
+        <button data-lang="zh" onclick="setLang('zh')">中文</button>
+        <button data-lang="ms" onclick="setLang('ms')">BM</button>
+      </div>
+      <a class="btn btn-primary btn-sm btn-book-hd" href="#booking" data-i18n="nav_book">Book Now</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker" data-i18n="hero_kicker">Cleaning Services · Singapore</span>
+      <h1 data-i18n-html="hero_title">Professional cleaning for <span class="hl">homes and businesses</span></h1>
+      <p class="lead" data-i18n="hero_lead">Trained and reliable crew for residential, office, retail, F&amp;B and post-renovation cleaning — islandwide, one-time or recurring, at honest published rates.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#booking" data-i18n="hero_cta_book">Book a Cleaning</a>
+        <a class="btn btn-wa" href="https://wa.me/6588499213" target="_blank" rel="noopener" data-i18n="hero_cta_wa">WhatsApp Us</a>
+      </div>
+      <div class="trust">
+        <div><span class="ic">✓</span><span data-i18n="trust1">Trained &amp; reliable crew</span></div>
+        <div><span class="ic">✓</span><span data-i18n="trust2">Flexible cleaning plans</span></div>
+        <div><span class="ic">✓</span><span data-i18n="trust3">One-time or recurring services</span></div>
+        <div><span class="ic">✓</span><span data-i18n="trust4">Residential, commercial &amp; F&amp;B expertise</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3 data-i18n="hero_rates">Popular Rates</h3>
+      <div class="rate-row"><div><span data-i18n="rate_res_reg">Residential regular cleaning</span><span data-i18n="rate_res_reg_sub">Weekly · min. 1-month contract</span></div><b>$17/hr</b></div>
+      <div class="rate-row"><div><span data-i18n="rate_res_once">Residential one-time cleaning</span><span data-i18n="rate_res_once_sub">Min. 3 hours</span></div><b>$20/hr</b></div>
+      <div class="rate-row"><div><span data-i18n="rate_office">Office cleaning</span><span data-i18n="rate_office_sub">1× weekly · 4 visits/month</span></div><b data-i18n="from280">From $280/mo</b></div>
+      <div class="rate-row"><div><span data-i18n="rate_reno">Post-renovation cleaning</span><span data-i18n="rate_reno_sub">One-time · ad-hoc / project basis</span></div><b data-i18n="from300">From $300</b></div>
+      <p class="note" data-i18n="hero_note">Final pricing depends on premises size, cleaning requirements and frequency. No GST charges.</p>
+    </div>
+  </div>
+    <div class="statsbar">
+      <div><b>Islandwide</b><span>Coverage across Singapore</span></div>
+      <div><b>Mon–Sat</b><span>9am–9pm operating hours</span></div>
+      <div><b>$17/hr</b><span>Regular home cleaning from</span></div>
+      <div><b>12 hrs</b><span>Free cancellation window</span></div>
+    </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="svc_kicker">Our Services</span>
+      <h2 data-i18n="svc_title">Cleaning for every space</h2>
+      <p data-i18n="svc_sub">From weekly home cleaning to daily F&amp;B maintenance — choose a service to see scope and rates, then send a booking request. We confirm every booking personally.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ic">🏠</div>
+        <h3 data-i18n="svc_res_t">Residential Cleaning</h3>
+        <div class="from" data-i18n="svc_res_from">From $17/hr</div>
+        <p data-i18n="svc_res_p">Regular weekly home cleaning, one-time general cleaning, spring cleaning and move-in/move-out cleaning for HDB flats, condos and landed homes.</p>
+        <ul>
+          <li data-i18n="svc_res_1">Weekly regular from $17/hr</li>
+          <li data-i18n="svc_res_2">One-time from $20/hr, min. 3 hours</li>
+          <li data-i18n="svc_res_3">Spring &amp; move-in/out by flat type</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('residential')" data-i18n="see_rates">See Rates</a>
+      </div>
+      <div class="card">
+        <div class="ic">🏢</div>
+        <h3 data-i18n="svc_off_t">Office Cleaning</h3>
+        <div class="from" data-i18n="svc_off_from">From $280/month</div>
+        <p data-i18n="svc_off_p">Recurring cleaning for SME offices, corporate workspaces, meeting rooms, pantries and common areas, with a detailed scope checklist.</p>
+        <ul>
+          <li data-i18n="svc_off_1">Weekly to daily weekday packages</li>
+          <li data-i18n="svc_off_2">One-time &amp; deep cleaning available</li>
+          <li data-i18n="svc_off_3">Customized hours by quotation</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('office')" data-i18n="see_rates">See Rates</a>
+      </div>
+      <div class="card">
+        <div class="ic">🛍️</div>
+        <h3 data-i18n="svc_ret_t">Retail Outlet Cleaning</h3>
+        <div class="from" data-i18n="svc_ret_from">From $650/month</div>
+        <p data-i18n="svc_ret_p">Daily cleaning for retail outlets of all sizes — floors, entrance glass, display fixtures, fitting rooms and back office.</p>
+        <ul>
+          <li data-i18n="svc_ret_1">Daily visits, Monday to Saturday</li>
+          <li data-i18n="svc_ret_2">Priced by outlet size</li>
+          <li data-i18n="svc_ret_3">Luxury retail by quotation</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('retail')" data-i18n="see_rates">See Rates</a>
+      </div>
+      <div class="card">
+        <div class="ic">🍽️</div>
+        <h3 data-i18n="svc_fnb_t">F&amp;B Cleaning</h3>
+        <div class="from" data-i18n="svc_fnb_from">From $1,350/month</div>
+        <p data-i18n="svc_fnb_p">Routine daily maintenance for restaurants, cafés, bakeries, food kiosks and commercial kitchens, with food-safe procedures.</p>
+        <ul>
+          <li data-i18n="svc_fnb_1">Daily packages by establishment type</li>
+          <li data-i18n="svc_fnb_2">One-time &amp; deep cleaning available</li>
+          <li data-i18n="svc_fnb_3">Kitchen degreasing by quotation</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('fnb')" data-i18n="see_rates">See Rates</a>
+      </div>
+      <div class="card">
+        <div class="ic">🎨</div>
+        <h3 data-i18n="svc_reno_t">Post-Renovation Cleaning</h3>
+        <div class="from" data-i18n="svc_reno_from">From $300</div>
+        <p data-i18n="svc_reno_p">Detailed dust removal and final touch-up cleaning for renovated homes, offices and retail premises, priced by floor area.</p>
+        <ul>
+          <li data-i18n="svc_reno_1">Residential &amp; commercial</li>
+          <li data-i18n="svc_reno_2">Priced by square footage</li>
+          <li data-i18n="svc_reno_3">Final inspection included</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('reno')" data-i18n="see_rates">See Rates</a>
+      </div>
+      <div class="card">
+        <div class="ic">✨</div>
+        <h3 data-i18n="svc_spec_t">Specialized Cleaning</h3>
+        <div class="from" data-i18n="svc_spec_from">WhatsApp for quotation</div>
+        <p data-i18n="svc_spec_p">Carpet, sofa and mattress cleaning, toilet deep cleaning, interior windows, oven and refrigerator deep cleaning, pressure washing and curtain steam cleaning.</p>
+        <ul>
+          <li data-i18n="svc_spec_1">Add-on to a booking or standalone</li>
+          <li data-i18n="svc_spec_2">Assessed by item and condition</li>
+          <li data-i18n="svc_spec_3">Fast quotation via WhatsApp</li>
+        </ul>
+        <a class="btn btn-wa btn-sm" href="https://wa.me/6588499213" target="_blank" rel="noopener" data-i18n="wa_quote">WhatsApp for Quotation</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="price_kicker">Rate Card</span>
+      <h2 data-i18n="price_title">Transparent published rates</h2>
+      <p data-i18n="price_sub">No GST. Final pricing is subject to premises size, cleaning requirements and frequency — we confirm the exact price before your booking is confirmed.</p>
+    </div>
+    <div class="tabs" id="priceTabs">
+      <button data-panel="residential" class="active" onclick="showPrice('residential')" data-i18n="tab_res">Residential</button>
+      <button data-panel="office" onclick="showPrice('office')" data-i18n="tab_off">Office</button>
+      <button data-panel="retail" onclick="showPrice('retail')" data-i18n="tab_ret">Retail</button>
+      <button data-panel="fnb" onclick="showPrice('fnb')" data-i18n="tab_fnb">F&amp;B</button>
+      <button data-panel="reno" onclick="showPrice('reno')" data-i18n="tab_reno">Post-Renovation</button>
+    </div>
+
+    <div class="price-panel active" id="panel-residential">
+      <h3 data-i18n="pr_res_t">Residential Cleaning</h3>
+      <p class="sub" data-i18n="pr_res_sub">HDB flats, condominiums, apartments and landed homes. Homeowner supplies ordinary household cleaning equipment; we provide cleaning chemicals.</p>
+      <table>
+        <tr><th data-i18n="th_service">Service</th><th data-i18n="th_price">Price</th></tr>
+        <tr><td data-i18n="pr_res_1">Regular weekly cleaning (min. 1-month contract, min. 3 hrs/visit)</td><td class="price">$17/hr</td></tr>
+        <tr><td data-i18n="pr_res_2">One-time general cleaning (min. 3 hours)</td><td class="price">$20/hr</td></tr>
+        <tr><td data-i18n="pr_res_3">Spring cleaning — 2/3-room HDB</td><td class="price" data-i18n="from300">From $300</td></tr>
+        <tr><td data-i18n="pr_res_4">Spring cleaning — 4-room HDB</td><td class="price" data-i18n="from400">From $400</td></tr>
+        <tr><td data-i18n="pr_res_5">Spring cleaning — 5-room HDB</td><td class="price" data-i18n="from450">From $450</td></tr>
+        <tr><td data-i18n="pr_res_6">Move-in/move-out — 2-room HDB</td><td class="price" data-i18n="from300b">From $300</td></tr>
+        <tr><td data-i18n="pr_res_7">Move-in/move-out — 3-room HDB</td><td class="price" data-i18n="from350">From $350</td></tr>
+        <tr><td data-i18n="pr_res_8">Move-in/move-out — 4-room HDB</td><td class="price" data-i18n="from400b">From $400</td></tr>
+        <tr><td data-i18n="pr_res_9">Move-in/move-out — 5-room HDB</td><td class="price" data-i18n="from450b">From $450</td></tr>
+        <tr><td data-i18n="pr_res_10">Condo / landed spring cleaning</td><td class="price" data-i18n="site_quote">Site quotation</td></tr>
+      </table>
+      <div class="scope">
+        <h4 data-i18n="scope_t">What's included</h4>
+        <ul>
+          <li data-i18n="sc_res_1">Living room &amp; bedrooms: dusting, mirrors, vacuum and mop</li>
+          <li data-i18n="sc_res_2">Kitchen: worktops, sink, hob, backsplash, cabinet exteriors</li>
+          <li data-i18n="sc_res_3">Bathrooms: toilet bowls, basins, shower surfaces, mirrors</li>
+          <li data-i18n="sc_res_4">Floors swept, vacuumed and mopped throughout</li>
+          <li data-i18n="sc_res_5">Light wiping of reachable interior windows</li>
+          <li data-i18n="sc_res_6">Laundry and basic ironing within booked hours</li>
+        </ul>
+      </div>
+      <p class="panel-note" data-i18n="pr_res_note">All tasks are subject to the booked cleaning hours. Spring cleaning is a detailed occupied-home clean; move-in/move-out assumes the premises are empty or substantially cleared.</p>
+    </div>
+
+    <div class="price-panel" id="panel-office">
+      <h3 data-i18n="pr_off_t">Office Cleaning</h3>
+      <p class="sub" data-i18n="pr_off_sub">SME offices, corporate workspaces, meeting rooms, pantries and common areas. Recurring packages: minimum 6-month contract, one cleaner, normal working hours.</p>
+      <table>
+        <tr><th data-i18n="th_package">Package</th><th data-i18n="th_freq">Frequency</th><th data-i18n="th_price_mo">Price/Month</th></tr>
+        <tr><td data-i18n="pr_off_basic">Basic</td><td data-i18n="pr_off_basic_f">1× weekly · 3 hrs</td><td class="price" data-i18n="from280b">From $280</td></tr>
+        <tr><td data-i18n="pr_off_ess">Essential</td><td data-i18n="pr_off_ess_f">2× weekly · 3 hrs</td><td class="price" data-i18n="from520">From $520</td></tr>
+        <tr><td data-i18n="pr_off_std">Standard (Daily Weekday)</td><td data-i18n="pr_off_std_f">5× weekly · 3 hrs</td><td class="price" data-i18n="from1350">From $1,350</td></tr>
+        <tr><td data-i18n="pr_off_special">Special</td><td data-i18n="pr_off_special_f">Customized hours</td><td class="price" data-i18n="quotation">Quotation</td></tr>
+      </table>
+      <table style="margin-top:22px">
+        <tr><th data-i18n="th_onetime">One-Time Office Cleaning</th><th data-i18n="th_price2">Price</th></tr>
+        <tr><td data-i18n="pr_off_o1">General cleaning, weekday, 4 hours</td><td class="price">$110</td></tr>
+        <tr><td data-i18n="pr_off_o2">General cleaning, Saturday, 4 hours</td><td class="price">$180</td></tr>
+        <tr><td data-i18n="pr_off_o3">General cleaning, Sunday, 4 hours</td><td class="price">$200</td></tr>
+        <tr><td data-i18n="pr_off_o4">Deep cleaning, up to 1,000 sqft</td><td class="price" data-i18n="from250">From $250</td></tr>
+        <tr><td data-i18n="pr_off_o5">Deep cleaning, 1,001–2,500 sqft</td><td class="price" data-i18n="from450c">From $450</td></tr>
+        <tr><td data-i18n="pr_off_o6">Deep cleaning, large office</td><td class="price" data-i18n="site_quote2">Site quotation</td></tr>
+      </table>
+      <div class="scope">
+        <h4 data-i18n="scope_t2">What's included</h4>
+        <ul>
+          <li data-i18n="sc_off_1">Workstations, meeting rooms and reception wiped down</li>
+          <li data-i18n="sc_off_2">Carpets vacuumed; tiled/vinyl floors swept and mopped</li>
+          <li data-i18n="sc_off_3">Pantry countertops, sinks and appliance exteriors</li>
+          <li data-i18n="sc_off_4">Toilets, basins, mirrors and floors cleaned</li>
+          <li data-i18n="sc_off_5">Bins emptied, liners replaced, rubbish disposed</li>
+          <li data-i18n="sc_off_6">Glass doors and partitions fingerprint-free</li>
+        </ul>
+      </div>
+      <p class="panel-note" data-i18n="pr_off_note">Excludes carpet shampooing, upholstery extraction, high-rise windows and heavy furniture moving. Restroom consumables supplied by customer or billed separately.</p>
+    </div>
+
+    <div class="price-panel" id="panel-retail">
+      <h3 data-i18n="pr_ret_t">Retail Outlet Cleaning</h3>
+      <p class="sub" data-i18n="pr_ret_sub">Monthly packages with daily visits, Monday to Saturday, priced by outlet size.</p>
+      <table>
+        <tr><th data-i18n="th_outlet_size">Outlet Size</th><th data-i18n="th_arrangement">Arrangement</th><th data-i18n="th_price_mo2">Price/Month</th></tr>
+        <tr><td data-i18n="pr_ret_1">Up to 800 sqft</td><td data-i18n="pr_ret_1f">30–45 mins daily</td><td class="price" data-i18n="from650">From $650</td></tr>
+        <tr><td data-i18n="pr_ret_2">801–1,500 sqft</td><td data-i18n="pr_ret_2f">45–60 mins daily</td><td class="price" data-i18n="from800">From $800</td></tr>
+        <tr><td data-i18n="pr_ret_3">1,501–2,500 sqft</td><td data-i18n="pr_ret_3f">1–1.5 hrs daily</td><td class="price" data-i18n="from1000">From $1,000</td></tr>
+        <tr><td data-i18n="pr_ret_4">2,501–4,000 sqft</td><td data-i18n="pr_ret_4f">1.5–2.5 hrs or multiple cleaners</td><td class="price" data-i18n="from1500">From $1,500</td></tr>
+        <tr><td data-i18n="pr_ret_5">4,001–5,000 sqft</td><td data-i18n="pr_ret_5f">2 or more cleaners</td><td class="price" data-i18n="from3400">From $3,400</td></tr>
+        <tr><td data-i18n="pr_ret_6">Above 5,000 sqft</td><td data-i18n="pr_ret_6f">Site assessment</td><td class="price" data-i18n="custom_quote">Custom quotation</td></tr>
+      </table>
+      <div class="scope">
+        <h4 data-i18n="scope_t3">What's included</h4>
+        <ul>
+          <li data-i18n="sc_ret_1">Retail floors swept, vacuumed and mopped</li>
+          <li data-i18n="sc_ret_2">Entrance glass, handles and mirrors cleaned</li>
+          <li data-i18n="sc_ret_3">Display shelves, counters and cashier area dusted</li>
+          <li data-i18n="sc_ret_4">Fitting rooms, back office and stockroom</li>
+          <li data-i18n="sc_ret_5">Pantry and restroom at agreed frequency</li>
+          <li data-i18n="sc_ret_6">Rubbish emptied and transferred daily</li>
+        </ul>
+      </div>
+      <p class="panel-note" data-i18n="pr_ret_note">Excludes handling merchandise, rearranging inventory, fragile display pieces and high-access glass. Luxury retail quoted after assessment.</p>
+    </div>
+
+    <div class="price-panel" id="panel-fnb">
+      <h3 data-i18n="pr_fnb_t">F&amp;B Cleaning</h3>
+      <p class="sub" data-i18n="pr_fnb_sub">Restaurants, cafés, bakeries, food kiosks and commercial kitchens. Routine daily maintenance with food-safe procedures.</p>
+      <table>
+        <tr><th data-i18n="th_estab">Establishment</th><th data-i18n="th_hours_visit">Hours/Visit</th><th data-i18n="th_price_mo3">Price/Month</th></tr>
+        <tr><td data-i18n="pr_fnb_1">Small food kiosk</td><td>1.5 hrs</td><td class="price">$1,350</td></tr>
+        <tr><td data-i18n="pr_fnb_2">Small café / bakery</td><td>2 hrs</td><td class="price">$1,750</td></tr>
+        <tr><td data-i18n="pr_fnb_3">Small restaurant</td><td>2.5 hrs</td><td class="price">$2,150</td></tr>
+        <tr><td data-i18n="pr_fnb_4">Medium restaurant</td><td>3 hrs</td><td class="price">$2,520</td></tr>
+        <tr><td data-i18n="pr_fnb_5">Large restaurant</td><td data-i18n="pr_fnb_5f">2 cleaners, 2–3 hrs each</td><td class="price" data-i18n="from3360">From $3,360</td></tr>
+        <tr><td data-i18n="pr_fnb_6">Central kitchen</td><td data-i18n="pr_fnb_6f">Customized</td><td class="price" data-i18n="site_quote3">Site quotation</td></tr>
+      </table>
+      <table style="margin-top:22px">
+        <tr><th data-i18n="th_onetime_fnb">One-Time F&amp;B Cleaning</th><th data-i18n="th_price3">Price</th></tr>
+        <tr><td data-i18n="pr_fnb_o1">Small café general cleaning</td><td class="price" data-i18n="from120">From $120</td></tr>
+        <tr><td data-i18n="pr_fnb_o2">Small café/kiosk deep cleaning</td><td class="price">$350–$550</td></tr>
+        <tr><td data-i18n="pr_fnb_o3">Small restaurant deep cleaning</td><td class="price">$600–$900</td></tr>
+        <tr><td data-i18n="pr_fnb_o4">Medium restaurant deep cleaning</td><td class="price">$900–$1,500</td></tr>
+        <tr><td data-i18n="pr_fnb_o5">Large restaurant / central kitchen</td><td class="price" data-i18n="from1800">From $1,800</td></tr>
+        <tr><td data-i18n="pr_fnb_o6">Kitchen floor deep cleaning</td><td class="price" data-i18n="from250b">From $250</td></tr>
+        <tr><td data-i18n="pr_fnb_o7">Heavy kitchen degreasing</td><td class="price" data-i18n="site_quote4">Site quotation</td></tr>
+      </table>
+      <div class="scope">
+        <h4 data-i18n="scope_t4">What's included</h4>
+        <ul>
+          <li data-i18n="sc_fnb_1">Dining tables, seating and floors every visit</li>
+          <li data-i18n="sc_fnb_2">Kitchen floor de-greased (light residue) and mopped</li>
+          <li data-i18n="sc_fnb_3">Food preparation counters and stainless-steel surfaces</li>
+          <li data-i18n="sc_fnb_4">Equipment exteriors, sinks and drain covers</li>
+          <li data-i18n="sc_fnb_5">Bins emptied and cleaned as agreed</li>
+          <li data-i18n="sc_fnb_6">Storage areas and kitchen walls weekly</li>
+        </ul>
+      </div>
+      <p class="panel-note" data-i18n="pr_fnb_note">Monthly packages are routine daily maintenance, not heavy degreasing or full equipment cleaning every day. Deep-cleaning prices depend on grease level, equipment and layout.</p>
+    </div>
+
+    <div class="price-panel" id="panel-reno">
+      <h3 data-i18n="pr_reno_t">Post-Renovation Cleaning</h3>
+      <p class="sub" data-i18n="pr_reno_sub">Residential, commercial, office and retail premises, priced by floor area.</p>
+      <table>
+        <tr><th data-i18n="th_resi_size">Residential (HDB / Condo / Landed)</th><th data-i18n="th_price4">Price</th></tr>
+        <tr><td data-i18n="pr_reno_r1">Up to 500 sqft</td><td class="price">$300</td></tr>
+        <tr><td data-i18n="pr_reno_r2">501–750 sqft</td><td class="price">$350</td></tr>
+        <tr><td data-i18n="pr_reno_r3">751–1,000 sqft</td><td class="price">$400</td></tr>
+        <tr><td data-i18n="pr_reno_r4">1,001–1,300 sqft</td><td class="price">$450</td></tr>
+        <tr><td data-i18n="pr_reno_r5">1,301–1,600 sqft</td><td class="price">$550</td></tr>
+        <tr><td data-i18n="pr_reno_r6">1,601–2,000 sqft</td><td class="price">$730</td></tr>
+        <tr><td data-i18n="pr_reno_r7">2,001–2,500 sqft</td><td class="price">$830</td></tr>
+        <tr><td data-i18n="pr_reno_r8">2,501–3,000 sqft</td><td class="price">$1,000</td></tr>
+        <tr><td data-i18n="pr_reno_r9">3,001–3,500 sqft</td><td class="price">$1,180</td></tr>
+        <tr><td data-i18n="pr_reno_r10">3,501–4,000 sqft</td><td class="price">$1,310</td></tr>
+        <tr><td data-i18n="pr_reno_r11">4,001–4,500 sqft</td><td class="price">$1,510</td></tr>
+        <tr><td data-i18n="pr_reno_r12">4,501–5,000 sqft</td><td class="price">$1,650</td></tr>
+        <tr><td data-i18n="pr_reno_r13">Above 5,000 sqft</td><td class="price" data-i18n="site_quote5">Site quotation</td></tr>
+      </table>
+      <table style="margin-top:22px">
+        <tr><th data-i18n="th_comm_size">Commercial</th><th data-i18n="th_price5">Price</th></tr>
+        <tr><td data-i18n="pr_reno_c1">Up to 500 sqft</td><td class="price" data-i18n="from350b">From $350</td></tr>
+        <tr><td data-i18n="pr_reno_c2">501–1,000 sqft</td><td class="price">$450–$600</td></tr>
+        <tr><td data-i18n="pr_reno_c3">1,001–2,000 sqft</td><td class="price">$600–$950</td></tr>
+        <tr><td data-i18n="pr_reno_c4">2,001–3,000 sqft</td><td class="price">$950–$1,400</td></tr>
+        <tr><td data-i18n="pr_reno_c5">Above 3,000 sqft</td><td class="price" data-i18n="site_quote6">Site quotation</td></tr>
+      </table>
+      <div class="scope">
+        <h4 data-i18n="scope_t5">What's included</h4>
+        <ul>
+          <li data-i18n="sc_reno_1">Fine renovation dust vacuumed and wiped from all surfaces</li>
+          <li data-i18n="sc_reno_2">Floors thoroughly vacuumed and repeatedly mopped</li>
+          <li data-i18n="sc_reno_3">Empty cabinet interiors, shelves and drawers wiped</li>
+          <li data-i18n="sc_reno_4">Interior glass, frames, sills and tracks cleaned</li>
+          <li data-i18n="sc_reno_5">Kitchen and bathrooms detailed</li>
+          <li data-i18n="sc_reno_6">Final inspection and touch-up cleaning</li>
+        </ul>
+      </div>
+      <p class="panel-note" data-i18n="pr_reno_note">Excludes construction debris disposal, heavy cement/paint removal, machine floor scrubbing and high-level or external window cleaning. Site photos or inspection may be required before confirming manpower and charge.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="how_kicker">How It Works</span>
+      <h2 data-i18n="how_title">Book in four simple steps</h2>
+      <p data-i18n="how_sub">Send a request online or by WhatsApp. We confirm every booking personally — no payment until your booking is confirmed.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3 data-i18n="how1_t">Send a request</h3><p data-i18n="how1_p">Choose your service, date and time, and tell us about your premises. Book up to one month ahead, Monday to Saturday.</p></div>
+      <div class="step"><div class="num">2</div><h3 data-i18n="how2_t">We confirm</h3><p data-i18n="how2_p">Our team checks cleaner availability and confirms your booking and final price by WhatsApp.</p></div>
+      <div class="step"><div class="num">3</div><h3 data-i18n="how3_t">Pay by PayNow</h3><p data-i18n="how3_p">Pay by PayNow or bank transfer after confirmation. Receipt sent by email or WhatsApp.</p></div>
+      <div class="step"><div class="num">4</div><h3 data-i18n="how4_t">We clean</h3><p data-i18n="how4_p">Reminder one day before. Our trained crew arrives on schedule and cleans to the agreed checklist.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="booking">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="book_kicker">Booking Request</span>
+      <h2 data-i18n="book_title">Request a cleaning</h2>
+      <p data-i18n="book_sub">Fill in the form and send it to us by WhatsApp. We will confirm availability and the final price before you pay anything.</p>
+    </div>
+    <div class="book-grid">
+      <form class="book-form" id="bookForm" novalidate>
+        <div class="frow">
+          <div class="field">
+            <label for="f-service" data-i18n="f_service">Service</label>
+            <select id="f-service" onchange="onServiceChange()">
+              <option value="res-regular" data-i18n="opt_res_regular">Residential — Regular Weekly ($17/hr)</option>
+              <option value="res-once" data-i18n="opt_res_once">Residential — One-Time General ($20/hr)</option>
+              <option value="res-spring" data-i18n="opt_res_spring">Residential — Spring Cleaning</option>
+              <option value="res-move" data-i18n="opt_res_move">Residential — Move-In / Move-Out</option>
+              <option value="reno-res" data-i18n="opt_reno_res">Post-Renovation — Residential</option>
+              <option value="office" data-i18n="opt_office">Office Cleaning</option>
+              <option value="retail" data-i18n="opt_retail">Retail Outlet Cleaning</option>
+              <option value="fnb" data-i18n="opt_fnb">F&amp;B Cleaning</option>
+              <option value="reno-comm" data-i18n="opt_reno_comm">Post-Renovation — Commercial</option>
+              <option value="specialized" data-i18n="opt_specialized">Specialized Cleaning (quotation)</option>
+            </select>
+          </div>
+          <div class="field" id="wrap-sub">
+            <label for="f-sub" id="f-sub-label" data-i18n="f_hours">Hours per visit</label>
+            <select id="f-sub" onchange="updateSummary()"></select>
+            <div class="hint" id="f-sub-hint"></div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="f-date" data-i18n="f_date">Preferred date</label>
+            <input type="date" id="f-date" onchange="updateSummary()">
+            <div class="hint" data-i18n="f_date_hint">Monday to Saturday, up to one month ahead. Same-day subject to confirmation.</div>
+            <div class="err" id="err-date"></div>
+          </div>
+          <div class="field">
+            <label for="f-time" data-i18n="f_time">Preferred start time</label>
+            <select id="f-time" onchange="updateSummary()"></select>
+            <div class="hint" data-i18n="f_time_hint">Operating hours 9am–9pm.</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="f-name" data-i18n="f_name">Your name</label>
+            <input type="text" id="f-name" autocomplete="name" oninput="updateSummary()">
+            <div class="err" id="err-name"></div>
+          </div>
+          <div class="field">
+            <label for="f-mobile" data-i18n="f_mobile">Mobile / WhatsApp number</label>
+            <input type="tel" id="f-mobile" autocomplete="tel" placeholder="e.g. 9123 4567" oninput="updateSummary()">
+            <div class="err" id="err-mobile"></div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="f-email" data-i18n="f_email">Email (for receipt, optional)</label>
+            <input type="email" id="f-email" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="f-postal" data-i18n="f_postal">Postal code</label>
+            <input type="text" id="f-postal" inputmode="numeric" maxlength="6" placeholder="6 digits" oninput="updateSummary()">
+            <div class="hint" id="postal-hint"></div>
+            <div class="err" id="err-postal"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-address" data-i18n="f_address">Address</label>
+          <input type="text" id="f-address" autocomplete="street-address" oninput="updateSummary()">
+          <div class="err" id="err-address"></div>
+        </div>
+        <div class="field">
+          <label for="f-notes" data-i18n="f_notes">Notes (property type/size, pets, access, priorities)</label>
+          <textarea id="f-notes" rows="3"></textarea>
+        </div>
+      </form>
+      <div class="summary">
+        <h3 data-i18n="sum_title">Your Request</h3>
+        <div class="srow"><span data-i18n="sum_service">Service</span><span id="s-service">—</span></div>
+        <div class="srow"><span data-i18n="sum_option">Option</span><span id="s-option">—</span></div>
+        <div class="srow"><span data-i18n="sum_when">Date &amp; time</span><span id="s-when">—</span></div>
+        <div class="est" id="s-est">—</div>
+        <div class="est-note" id="s-est-note" data-i18n="sum_est_note">Estimated price. Final price confirmed by our team before payment. No GST.</div>
+        <button class="btn btn-wa" onclick="sendBooking()" data-i18n="sum_send">Send Request via WhatsApp</button>
+        <p class="est-note" style="margin-top:14px" data-i18n="sum_policy">Free cancellation or reschedule up to 12 hours before your session, with full refund.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="faq_kicker">FAQ</span>
+      <h2 data-i18n="faq_title">Common questions</h2>
+    </div>
+    <div class="faq">
+      <details><summary data-i18n="faq1_q">Which areas do you cover?</summary><div class="a" data-i18n="faq1_a">We serve customers islandwide in Singapore, Monday to Saturday, 9am to 9pm. Customer service is available Monday to Friday, 9am to 6pm.</div></details>
+      <details><summary data-i18n="faq2_q">How does booking and payment work?</summary><div class="a" data-i18n="faq2_a">Send a booking request online or by WhatsApp. We check cleaner availability and confirm your booking and final price. Only then do you pay, by PayNow or bank transfer. Your receipt is sent by email or WhatsApp, and we remind you one day before your session.</div></details>
+      <details><summary data-i18n="faq3_q">Do I need to provide cleaning equipment?</summary><div class="a" data-i18n="faq3_a">For residential cleaning, please provide your household cleaning equipment (vacuum, mop, cloths). We provide the cleaning chemicals. For commercial contracts, equipment and consumables are agreed in the contract.</div></details>
+      <details><summary data-i18n="faq4_q">Can I get the same cleaner every week?</summary><div class="a" data-i18n="faq4_a">Yes, recurring weekly plans can be arranged, and we will assign the same cleaner where possible. Regular residential cleaning starts from $17/hr with a minimum one-month contract.</div></details>
+      <details><summary data-i18n="faq5_q">What is your cancellation policy?</summary><div class="a" data-i18n="faq5_a">Cancel or reschedule free of charge up to 12 hours before your session, with a full refund of any payment made. Please contact us by WhatsApp to make changes.</div></details>
+      <details><summary data-i18n="faq6_q">Do you clean offices, shops and restaurants?</summary><div class="a" data-i18n="faq6_a">Yes — office cleaning from $280/month, retail outlets from $650/month and F&amp;B from $1,350/month, with detailed scope checklists. Message us on WhatsApp or email for a no-obligation quotation.</div></details>
+      <details><summary data-i18n="faq7_q">What about carpet, sofa or mattress cleaning?</summary><div class="a" data-i18n="faq7_a">Specialized services such as carpet, sofa and mattress cleaning, toilet deep cleaning and pressure washing are quoted individually. WhatsApp us with photos for a fast quotation.</div></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker" data-i18n="contact_kicker">Contact Us</span>
+      <h2 data-i18n="contact_title">Get a no-obligation quotation</h2>
+      <p data-i18n="contact_sub">For corporate and commercial cleaning, or anything not listed, reach us by WhatsApp, phone or email.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="ic">💬</div>
+        <h3>WhatsApp</h3>
+        <p><a href="https://wa.me/6588499213" target="_blank" rel="noopener">+65 8849 9213</a></p>
+        <p data-i18n="contact_wa_sub">Fastest for bookings &amp; quotations</p>
+      </div>
+      <div class="contact-card">
+        <div class="ic">📞</div>
+        <h3 data-i18n="contact_phone">Phone</h3>
+        <p><a href="tel:+6588499213">+65 8849 9213</a></p>
+        <p data-i18n="contact_phone_sub">Customer service Mon–Fri, 9am–6pm</p>
+      </div>
+      <div class="contact-card">
+        <div class="ic">✉️</div>
+        <h3>Email</h3>
+        <p><a href="mailto:awcleanpro@gmail.com">awcleanpro@gmail.com</a></p>
+        <p data-i18n="contact_email_sub">Corporate inquiries welcome</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <img class="logo" src="data:image/jpeg;base64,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" alt="A.W. CleanPro Services Pte Ltd">
+      <div class="foot-links">
+        <a href="#services" data-i18n="nav_services2">Services</a>
+        <a href="#pricing" data-i18n="nav_pricing2">Pricing</a>
+        <a href="#booking" data-i18n="nav_book2">Book Now</a>
+        <a href="#faq" data-i18n="nav_faq2">FAQ</a>
+        <a href="#contact" data-i18n="nav_contact2">Contact</a>
+      </div>
+    </div>
+    <div class="copyright">
+      <span data-i18n="foot_copy">© 2026 A.W. CleanPro Services Pte Ltd. Professional · Reliable · Comprehensive.</span><br>
+      <span data-i18n="foot_terms">Terms and conditions apply. Final pricing is subject to premises size, cleaning requirements and frequency.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/6588499213" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+<script>
+var I18N = {
+zh: {
+nav_services:"服务项目",nav_pricing:"价格表",nav_how:"服务流程",nav_faq:"常见问题",nav_contact:"联系我们",nav_book:"立即预订",
+hero_kicker:"清洁服务 · 新加坡",hero_title:"为<span class='hl'>家庭与企业</span>提供专业清洁服务",
+hero_lead:"训练有素、值得信赖的清洁团队，为住宅、办公室、零售店、餐饮业及装修后场所提供清洁服务——全岛服务，一次性或定期，价格公开透明。",
+hero_cta_book:"预订清洁服务",hero_cta_wa:"WhatsApp 联系我们",
+trust1:"训练有素、值得信赖的团队",trust2:"灵活的清洁方案",trust3:"一次性或定期服务",trust4:"住宅、商业与餐饮清洁专长",
+hero_rates:"热门价格",rate_res_reg:"住宅定期清洁",rate_res_reg_sub:"每周一次 · 最少1个月合约",
+rate_res_once:"住宅一次性清洁",rate_res_once_sub:"最少3小时",
+rate_office:"办公室清洁",rate_office_sub:"每周1次 · 每月4次",rate_reno:"装修后清洁",rate_reno_sub:"一次性 · 临时/项目制",
+hero_note:"最终价格取决于场所大小、清洁要求和频率。无消费税（GST）。",
+svc_kicker:"我们的服务",svc_title:"各种场所的清洁服务",
+svc_sub:"从每周家居清洁到每日餐饮维护——选择一项服务查看范围和价格，然后发送预订申请。我们会亲自确认每一项预订。",
+svc_res_t:"住宅清洁",svc_res_from:"$17/小时起",
+svc_res_p:"为组屋、公寓和有地住宅提供定期每周清洁、一次性一般清洁、大扫除以及搬入/搬出清洁。",
+svc_res_1:"每周定期清洁 $17/小时起",svc_res_2:"一次性 $20/小时起，最少3小时",svc_res_3:"大扫除与搬入/搬出按房型计价",
+svc_off_t:"办公室清洁",svc_off_from:"$280/月起",
+svc_off_p:"为中小企业办公室、企业工作场所、会议室、茶水间和公共区域提供定期清洁，附详细服务范围清单。",
+svc_off_1:"每周至每日（工作日）方案",svc_off_2:"提供一次性与深层清洁",svc_off_3:"定制时数，另行报价",
+svc_ret_t:"零售店清洁",svc_ret_from:"$650/月起",
+svc_ret_p:"为各种规模的零售店提供每日清洁——地板、入口玻璃、展示架、试衣间和后方办公室。",
+svc_ret_1:"每日服务，周一至周六",svc_ret_2:"按店面面积计价",svc_ret_3:"奢侈品零售另行报价",
+svc_fnb_t:"餐饮业清洁",svc_fnb_from:"$1,350/月起",
+svc_fnb_p:"为餐厅、咖啡馆、面包店、食品摊位和中央厨房提供日常维护清洁，采用食品安全程序。",
+svc_fnb_1:"按业态类型提供每日方案",svc_fnb_2:"提供一次性与深层清洁",svc_fnb_3:"厨房除油另行报价",
+svc_reno_t:"装修后清洁",svc_reno_from:"$300起",
+svc_reno_p:"为装修后的住宅、办公室和零售场所进行细致除尘和最后修整清洁，按面积计价。",
+svc_reno_1:"住宅与商业场所",svc_reno_2:"按平方英尺计价",svc_reno_3:"包含最后检查",
+svc_spec_t:"专项清洁",svc_spec_from:"WhatsApp 询价",
+svc_spec_p:"地毯、沙发和床垫清洁、厕所深层清洁、室内玻璃、烤箱和冰箱深层清洁、高压清洗及窗帘蒸汽清洁。",
+svc_spec_1:"可作为附加服务或单独预订",svc_spec_2:"按物品和状况评估",svc_spec_3:"通过 WhatsApp 快速报价",
+see_rates:"查看价格",wa_quote:"WhatsApp 询价",
+price_kicker:"价目表",price_title:"公开透明的价格",
+price_sub:"无消费税。最终价格取决于场所大小、清洁要求和频率——预订确认前我们会确认确切价格。",
+tab_res:"住宅",tab_off:"办公室",tab_ret:"零售",tab_fnb:"餐饮",tab_reno:"装修后",
+th_service:"服务",th_price:"价格",th_package:"方案",th_freq:"频率",th_price_mo:"价格/月",
+th_onetime:"一次性办公室清洁",th_outlet_size:"店面面积",th_arrangement:"安排",
+th_estab:"业态",th_hours_visit:"每次时数",th_onetime_fnb:"一次性餐饮清洁",
+th_resi_size:"住宅（组屋/公寓/有地）",th_comm_size:"商业场所",
+scope_t:"服务范围包括",site_quote:"现场报价",quotation:"另行报价",custom_quote:"定制报价",
+pr_res_t:"住宅清洁",pr_res_sub:"组屋、公寓和有地住宅。住户提供普通家用清洁设备；我们提供清洁剂。",
+pr_res_1:"定期每周清洁（最少1个月合约，每次最少3小时）",pr_res_2:"一次性一般清洁（最少3小时）",
+pr_res_3:"大扫除 — 2/3房式组屋",pr_res_4:"大扫除 — 4房式组屋",pr_res_5:"大扫除 — 5房式组屋",
+pr_res_6:"搬入/搬出 — 2房式组屋",pr_res_7:"搬入/搬出 — 3房式组屋",pr_res_8:"搬入/搬出 — 4房式组屋",
+pr_res_9:"搬入/搬出 — 5房式组屋",pr_res_10:"公寓/有地住宅大扫除",
+sc_res_1:"客厅与卧室：除尘、镜子、吸尘和拖地",sc_res_2:"厨房：台面、水槽、炉灶、挡板、橱柜外部",
+sc_res_3:"浴室：马桶、洗手盆、淋浴区、镜子",sc_res_4:"全屋地板清扫、吸尘和拖地",
+sc_res_5:"可触及的室内玻璃轻擦",sc_res_6:"预订时数内的洗衣和基本熨烫",
+pr_res_note:"所有工作均以预订的清洁时数为准。大扫除是有人居住的详细清洁；搬入/搬出清洁假定场所已清空或基本清空。",
+pr_off_t:"办公室清洁",pr_off_sub:"中小企业办公室、企业工作场所、会议室、茶水间和公共区域。定期方案：最少6个月合约，一名清洁员，正常工作时间。",
+pr_off_basic:"基本",pr_off_basic_f:"每周1次 · 3小时",pr_off_ess:"进阶",pr_off_ess_f:"每周2次 · 3小时",
+pr_off_std:"标准（每日工作日）",pr_off_std_f:"每周5次 · 3小时",pr_off_special:"特别方案",pr_off_special_f:"定制时数",
+pr_off_o1:"一般清洁，工作日，4小时",pr_off_o2:"一般清洁，周六，4小时",pr_off_o3:"一般清洁，周日，4小时",
+pr_off_o4:"深层清洁，1,000平方英尺以内",pr_off_o5:"深层清洁，1,001–2,500平方英尺",pr_off_o6:"深层清洁，大型办公室",
+sc_off_1:"工作站、会议室和接待处擦拭",sc_off_2:"地毯吸尘；瓷砖/乙烯基地板清扫拖地",
+sc_off_3:"茶水间台面、水槽和电器外部",sc_off_4:"厕所、洗手盆、镜子和地板清洁",
+sc_off_5:"清空垃圾桶、更换内衬、清理垃圾",sc_off_6:"玻璃门和隔断无指纹",
+pr_off_note:"不包括地毯清洗、布艺抽洗、高层窗户和搬动重型家具。洗手间耗材由客户提供或另行收费。",
+pr_ret_t:"零售店清洁",pr_ret_sub:"月度方案，周一至周六每日服务，按店面面积计价。",
+pr_ret_1:"800平方英尺以内",pr_ret_1f:"每日30–45分钟",pr_ret_2:"801–1,500平方英尺",pr_ret_2f:"每日45–60分钟",
+pr_ret_3:"1,501–2,500平方英尺",pr_ret_3f:"每日1–1.5小时",pr_ret_4:"2,501–4,000平方英尺",pr_ret_4f:"1.5–2.5小时或多名清洁员",
+pr_ret_5:"4,001–5,000平方英尺",pr_ret_5f:"2名或以上清洁员",pr_ret_6:"5,000平方英尺以上",pr_ret_6f:"现场评估",
+sc_ret_1:"零售地板清扫、吸尘和拖地",sc_ret_2:"入口玻璃、门把和镜子清洁",
+sc_ret_3:"展示架、柜台和收银区除尘",sc_ret_4:"试衣间、后方办公室和储藏室",
+sc_ret_5:"茶水间和洗手间按约定频率",sc_ret_6:"每日清空并转移垃圾",
+pr_ret_note:"不包括处理商品、重新摆放库存、易碎展示品和高处玻璃。奢侈品零售经评估后报价。",
+pr_fnb_t:"餐饮业清洁",pr_fnb_sub:"餐厅、咖啡馆、面包店、食品摊位和中央厨房。采用食品安全程序的日常维护。",
+pr_fnb_1:"小型食品摊位",pr_fnb_2:"小型咖啡馆/面包店",pr_fnb_3:"小型餐厅",pr_fnb_4:"中型餐厅",
+pr_fnb_5:"大型餐厅",pr_fnb_5f:"2名清洁员，每人2–3小时",pr_fnb_6:"中央厨房",pr_fnb_6f:"定制",
+pr_fnb_o1:"小型咖啡馆一般清洁",pr_fnb_o2:"小型咖啡馆/摊位深层清洁",pr_fnb_o3:"小型餐厅深层清洁",
+pr_fnb_o4:"中型餐厅深层清洁",pr_fnb_o5:"大型餐厅/中央厨房",pr_fnb_o6:"厨房地板深层清洁",pr_fnb_o7:"厨房重油污清除",
+sc_fnb_1:"每次服务：餐桌、座椅和地板",sc_fnb_2:"厨房地板去油（轻度残留）并拖地",
+sc_fnb_3:"食品准备台面和不锈钢表面",sc_fnb_4:"设备外部、水槽和排水盖",
+sc_fnb_5:"按约定清空并清洁垃圾桶",sc_fnb_6:"每周：储藏区和厨房墙壁",
+pr_fnb_note:"月度方案为日常维护，并非每日重油污清除或全面设备清洁。深层清洁价格取决于油污程度、设备和布局。",
+pr_reno_t:"装修后清洁",pr_reno_sub:"住宅、商业、办公室和零售场所，按面积计价。",
+pr_reno_r1:"500平方英尺以内",pr_reno_r2:"501–750平方英尺",pr_reno_r3:"751–1,000平方英尺",
+pr_reno_r4:"1,001–1,300平方英尺",pr_reno_r5:"1,301–1,600平方英尺",pr_reno_r6:"1,601–2,000平方英尺",
+pr_reno_r7:"2,001–2,500平方英尺",pr_reno_r8:"2,501–3,000平方英尺",pr_reno_r9:"3,001–3,500平方英尺",
+pr_reno_r10:"3,501–4,000平方英尺",pr_reno_r11:"4,001–4,500平方英尺",pr_reno_r12:"4,501–5,000平方英尺",
+pr_reno_r13:"5,000平方英尺以上",
+pr_reno_c1:"500平方英尺以内",pr_reno_c2:"501–1,000平方英尺",pr_reno_c3:"1,001–2,000平方英尺",
+pr_reno_c4:"2,001–3,000平方英尺",pr_reno_c5:"3,000平方英尺以上",
+sc_reno_1:"所有表面细装修粉尘吸尘擦拭",sc_reno_2:"地板彻底吸尘并多次拖地",
+sc_reno_3:"空橱柜内部、层板和抽屉擦拭",sc_reno_4:"室内玻璃、窗框、窗台和轨道清洁",
+sc_reno_5:"厨房和浴室细致清洁",sc_reno_6:"最后检查和修整清洁",
+pr_reno_note:"不包括建筑垃圾清理、重水泥/油漆清除、机器洗地和高处或外墙窗户清洁。确认人力和收费前可能需要现场照片或检查。",
+how_kicker:"服务流程",how_title:"四个简单步骤完成预订",
+how_sub:"在线或通过 WhatsApp 发送申请。我们亲自确认每一项预订——确认前无需付款。",
+how1_t:"发送申请",how1_p:"选择服务、日期和时间，并告诉我们您的场所情况。可提前一个月预订，周一至周六。",
+how2_t:"我们确认",how2_p:"我们的团队核查清洁员安排，并通过 WhatsApp 确认您的预订和最终价格。",
+how3_t:"PayNow 付款",how3_p:"确认后通过 PayNow 或银行转账付款。收据通过电邮或 WhatsApp 发送。",
+how4_t:"我们上门清洁",how4_p:"提前一天提醒。我们训练有素的团队准时到达，按约定清单清洁。",
+book_kicker:"预订申请",book_title:"申请清洁服务",
+book_sub:"填写表格并通过 WhatsApp 发送给我们。在您付款前，我们会确认安排和最终价格。",
+f_service:"服务项目",
+opt_res_regular:"住宅 — 定期每周清洁（$17/小时）",opt_res_once:"住宅 — 一次性一般清洁（$20/小时）",
+opt_res_spring:"住宅 — 大扫除",opt_res_move:"住宅 — 搬入/搬出",
+opt_reno_res:"装修后 — 住宅",opt_office:"办公室清洁",opt_retail:"零售店清洁",opt_fnb:"餐饮业清洁",
+opt_reno_comm:"装修后 — 商业场所",opt_specialized:"专项清洁（报价）",
+f_hours:"每次时数",f_date:"希望日期",f_date_hint:"周一至周六，可提前一个月。当天预订视确认情况。",
+f_time:"希望开始时间",f_time_hint:"营业时间上午9点至晚上9点。",
+f_name:"您的姓名",f_mobile:"手机 / WhatsApp 号码",f_email:"电邮（用于收据，可选）",
+f_postal:"邮政编码",f_address:"地址",f_notes:"备注（房型/面积、宠物、出入方式、优先事项）",
+sum_title:"您的申请",sum_service:"服务",sum_option:"选项",sum_when:"日期与时间",
+sum_est_note:"预计价格。最终价格由我们的团队在付款前确认。无消费税。",
+sum_send:"通过 WhatsApp 发送申请",
+sum_policy:"在服务前12小时以上可免费取消或改期，并全额退款。",
+faq_kicker:"常见问题",faq_title:"常见问题",
+faq1_q:"你们服务哪些地区？",faq1_a:"我们在新加坡全岛提供服务，周一至周六上午9点至晚上9点。客户服务时间为周一至周五上午9点至下午6点。",
+faq2_q:"预订和付款如何运作？",faq2_a:"在线或通过 WhatsApp 发送预订申请。我们核查清洁员安排并确认预订和最终价格，之后您才通过 PayNow 或银行转账付款。收据通过电邮或 WhatsApp 发送，我们会在服务前一天提醒您。",
+faq3_q:"我需要提供清洁设备吗？",faq3_a:"住宅清洁请提供您的家用清洁设备（吸尘器、拖把、抹布），我们提供清洁剂。商业合约的设备和耗材在合约中约定。",
+faq4_q:"每周可以是同一位清洁员吗？",faq4_a:"可以安排定期每周方案，并尽可能安排同一位清洁员。住宅定期清洁$17/小时起，最少1个月合约。",
+faq5_q:"取消政策是什么？",faq5_a:"在服务前12小时以上取消或改期免费，并全额退还已付款项。请通过 WhatsApp 联系我们更改。",
+faq6_q:"你们清洁办公室、商店和餐厅吗？",faq6_a:"是的——办公室清洁$280/月起，零售店$650/月起，餐饮业$1,350/月起，附详细服务范围清单。欢迎通过 WhatsApp 或电邮索取无义务报价。",
+faq7_q:"地毯、沙发或床垫清洁呢？",faq7_a:"地毯、沙发和床垫清洁、厕所深层清洁、高压清洗等专项服务逐项报价。欢迎通过 WhatsApp 发送照片快速询价。",
+contact_kicker:"联系我们",contact_title:"索取无义务报价",
+contact_sub:"企业和商业清洁，或任何未列出的服务，欢迎通过 WhatsApp、电话或电邮联系我们。",
+contact_wa_sub:"预订与报价最快",contact_phone:"电话",contact_phone_sub:"客户服务 周一至周五 上午9点至下午6点",
+contact_email_sub:"欢迎企业查询",
+foot_copy:"© 2026 A.W. CleanPro Services Pte Ltd。专业 · 可靠 · 全面。",
+foot_terms:"条款与条件适用。最终价格取决于场所大小、清洁要求和频率。"
+},
+ms: {
+nav_services:"Perkhidmatan",nav_pricing:"Harga",nav_how:"Cara Tempahan",nav_faq:"Soalan Lazim",nav_contact:"Hubungi Kami",nav_book:"Tempah Sekarang",
+hero_kicker:"Perkhidmatan Pembersihan · Singapura",hero_title:"Pembersihan profesional untuk <span class='hl'>rumah dan perniagaan</span>",
+hero_lead:"Kru terlatih dan boleh dipercayai untuk pembersihan kediaman, pejabat, runcit, F&B dan selepas pengubahsuaian — seluruh pulau, sekali atau berulang, pada kadar yang diterbitkan secara telus.",
+hero_cta_book:"Tempah Pembersihan",hero_cta_wa:"WhatsApp Kami",
+trust1:"Kru terlatih & boleh dipercayai",trust2:"Pelan pembersihan fleksibel",trust3:"Perkhidmatan sekali atau berulang",trust4:"Kepakaran kediaman, komersial & F&B",
+hero_rates:"Kadar Popular",rate_res_reg:"Pembersihan kediaman berkala",rate_res_reg_sub:"Mingguan · kontrak minimum 1 bulan",
+rate_res_once:"Pembersihan kediaman sekali",rate_res_once_sub:"Minimum 3 jam",
+rate_office:"Pembersihan pejabat",rate_office_sub:"1× seminggu · 4 lawatan/bulan",rate_reno:"Pembersihan selepas pengubahsuaian",rate_reno_sub:"Sekali · ad-hoc / berasaskan projek",
+hero_note:"Harga akhir bergantung pada saiz premis, keperluan pembersihan dan kekerapan. Tiada caj GST.",
+svc_kicker:"Perkhidmatan Kami",svc_title:"Pembersihan untuk setiap ruang",
+svc_sub:"Daripada pembersihan rumah mingguan hingga penyelenggaraan F&B harian — pilih perkhidmatan untuk melihat skop dan kadar, kemudian hantar permintaan tempahan. Kami mengesahkan setiap tempahan secara peribadi.",
+svc_res_t:"Pembersihan Kediaman",svc_res_from:"Dari $17/jam",
+svc_res_p:"Pembersihan rumah mingguan berkala, pembersihan am sekali, pembersihan musim bunga dan pembersihan masuk/keluar rumah untuk flat HDB, kondominium dan rumah teres.",
+svc_res_1:"Berkala mingguan dari $17/jam",svc_res_2:"Sekali dari $20/jam, minimum 3 jam",svc_res_3:"Musim bunga & masuk/keluar mengikut jenis flat",
+svc_off_t:"Pembersihan Pejabat",svc_off_from:"Dari $280/bulan",
+svc_off_p:"Pembersihan berulang untuk pejabat SME, ruang kerja korporat, bilik mesyuarat, pantri dan kawasan umum, dengan senarai semak skop terperinci.",
+svc_off_1:"Pakej mingguan hingga harian hari bekerja",svc_off_2:"Pembersihan sekali & mendalam disediakan",svc_off_3:"Jam tersuai melalui sebut harga",
+svc_ret_t:"Pembersihan Kedai Runcit",svc_ret_from:"Dari $650/bulan",
+svc_ret_p:"Pembersihan harian untuk kedai runcit semua saiz — lantai, kaca pintu masuk, lekapan paparan, bilik persalinan dan pejabat belakang.",
+svc_ret_1:"Lawatan harian, Isnin hingga Sabtu",svc_ret_2:"Harga mengikut saiz kedai",svc_ret_3:"Runcit mewah melalui sebut harga",
+svc_fnb_t:"Pembersihan F&B",svc_fnb_from:"Dari $1,350/bulan",
+svc_fnb_p:"Penyelenggaraan harian rutin untuk restoran, kafe, kedai roti, kiosk makanan dan dapur komersial, dengan prosedur keselamatan makanan.",
+svc_fnb_1:"Pakej harian mengikut jenis premis",svc_fnb_2:"Pembersihan sekali & mendalam disediakan",svc_fnb_3:"Penyahgrisan dapur melalui sebut harga",
+svc_reno_t:"Pembersihan Selepas Pengubahsuaian",svc_reno_from:"Dari $300",
+svc_reno_p:"Penyingkiran habuk terperinci dan pembersihan sentuhan akhir untuk rumah, pejabat dan premis runcit yang telah diubah suai, harga mengikut keluasan lantai.",
+svc_reno_1:"Kediaman & komersial",svc_reno_2:"Harga mengikut kaki persegi",svc_reno_3:"Pemeriksaan akhir termasuk",
+svc_spec_t:"Pembersihan Khusus",svc_spec_from:"WhatsApp untuk sebut harga",
+svc_spec_p:"Pembersihan permaidani, sofa dan tilam, pembersihan mendalam tandas, tingkap dalaman, pembersihan mendalam ketuhar dan peti sejuk, pencucian tekanan dan pembersihan wap langsir.",
+svc_spec_1:"Tambahan kepada tempahan atau berasingan",svc_spec_2:"Dinilai mengikut item dan keadaan",svc_spec_3:"Sebut harga pantas melalui WhatsApp",
+see_rates:"Lihat Harga",wa_quote:"WhatsApp untuk Sebut Harga",
+price_kicker:"Kad Kadar",price_title:"Harga diterbitkan secara telus",
+price_sub:"Tiada GST. Harga akhir tertakluk kepada saiz premis, keperluan pembersihan dan kekerapan — kami mengesahkan harga tepat sebelum tempahan anda disahkan.",
+tab_res:"Kediaman",tab_off:"Pejabat",tab_ret:"Runcit",tab_fnb:"F&B",tab_reno:"Selepas Pengubahsuaian",
+th_service:"Perkhidmatan",th_price:"Harga",th_package:"Pakej",th_freq:"Kekerapan",th_price_mo:"Harga/Bulan",
+th_onetime:"Pembersihan Pejabat Sekali",th_outlet_size:"Saiz Kedai",th_arrangement:"Susunan",
+th_estab:"Premis",th_hours_visit:"Jam/Lawatan",th_onetime_fnb:"Pembersihan F&B Sekali",
+th_resi_size:"Kediaman (HDB / Kondo / Teres)",th_comm_size:"Komersial",
+scope_t:"Skop termasuk",site_quote:"Sebut harga tapak",quotation:"Sebut harga",custom_quote:"Sebut harga tersuai",
+pr_res_t:"Pembersihan Kediaman",pr_res_sub:"Flat HDB, kondominium, apartmen dan rumah teres. Pemilik rumah menyediakan peralatan pembersihan rumah biasa; kami menyediakan bahan kimia pembersihan.",
+pr_res_1:"Pembersihan mingguan berkala (kontrak minimum 1 bulan, minimum 3 jam/lawatan)",pr_res_2:"Pembersihan am sekali (minimum 3 jam)",
+pr_res_3:"Pembersihan musim bunga — HDB 2/3 bilik",pr_res_4:"Pembersihan musim bunga — HDB 4 bilik",pr_res_5:"Pembersihan musim bunga — HDB 5 bilik",
+pr_res_6:"Masuk/keluar rumah — HDB 2 bilik",pr_res_7:"Masuk/keluar rumah — HDB 3 bilik",pr_res_8:"Masuk/keluar rumah — HDB 4 bilik",
+pr_res_9:"Masuk/keluar rumah — HDB 5 bilik",pr_res_10:"Pembersihan musim bunga kondo / rumah teres",
+sc_res_1:"Ruang tamu & bilik tidur: habuk, cermin, vakum dan mop",sc_res_2:"Dapur: permukaan kerja, singki, dapur memasak, backsplash, luaran kabinet",
+sc_res_3:"Bilik air: mangkuk tandas, besen, kawasan pancuran, cermin",sc_res_4:"Lantai disapu, divakum dan dimop di seluruh rumah",
+sc_res_5:"Lap ringan tingkap dalaman yang boleh dicapai",sc_res_6:"Dobi dan gosokan asas dalam jam yang ditempah",
+pr_res_note:"Semua tugas tertakluk kepada jam pembersihan yang ditempah. Pembersihan musim bunga ialah pembersihan terperinci rumah berpenghuni; masuk/keluar rumah mengandaikan premis kosong atau sebahagian besarnya telah dikosongkan.",
+pr_off_t:"Pembersihan Pejabat",pr_off_sub:"Pejabat SME, ruang kerja korporat, bilik mesyuarat, pantri dan kawasan umum. Pakej berulang: kontrak minimum 6 bulan, seorang pembersih, waktu kerja biasa.",
+pr_off_basic:"Asas",pr_off_basic_f:"1× seminggu · 3 jam",pr_off_ess:"Penting",pr_off_ess_f:"2× seminggu · 3 jam",
+pr_off_std:"Standard (Harian Hari Bekerja)",pr_off_std_f:"5× seminggu · 3 jam",pr_off_special:"Khas",pr_off_special_f:"Jam tersuai",
+pr_off_o1:"Pembersihan am, hari bekerja, 4 jam",pr_off_o2:"Pembersihan am, Sabtu, 4 jam",pr_off_o3:"Pembersihan am, Ahad, 4 jam",
+pr_off_o4:"Pembersihan mendalam, sehingga 1,000 kaki persegi",pr_off_o5:"Pembersihan mendalam, 1,001–2,500 kaki persegi",pr_off_o6:"Pembersihan mendalam, pejabat besar",
+sc_off_1:"Stesen kerja, bilik mesyuarat dan kaunter penerimaan dilap",sc_off_2:"Permaidani divakum; lantai jubin/vinil disapu dan dimop",
+sc_off_3:"Permukaan pantri, singki dan luaran peralatan",sc_off_4:"Tandas, besen, cermin dan lantai dibersihkan",
+sc_off_5:"Tong sampah dikosongkan, pelapik diganti, sampah dibuang",sc_off_6:"Pintu kaca dan sekatan bebas cap jari",
+pr_off_note:"Tidak termasuk syampu permaidani, pengekstrakan upholsteri, tingkap bangunan tinggi dan mengalihkan perabot berat. Bahan guna habis tandas disediakan oleh pelanggan atau dicaj berasingan.",
+pr_ret_t:"Pembersihan Kedai Runcit",pr_ret_sub:"Pakej bulanan dengan lawatan harian, Isnin hingga Sabtu, harga mengikut saiz kedai.",
+pr_ret_1:"Sehingga 800 kaki persegi",pr_ret_1f:"30–45 minit setiap hari",pr_ret_2:"801–1,500 kaki persegi",pr_ret_2f:"45–60 minit setiap hari",
+pr_ret_3:"1,501–2,500 kaki persegi",pr_ret_3f:"1–1.5 jam setiap hari",pr_ret_4:"2,501–4,000 kaki persegi",pr_ret_4f:"1.5–2.5 jam atau beberapa pembersih",
+pr_ret_5:"4,001–5,000 kaki persegi",pr_ret_5f:"2 pembersih atau lebih",pr_ret_6:"Melebihi 5,000 kaki persegi",pr_ret_6f:"Penilaian tapak",
+sc_ret_1:"Lantai runcit disapu, divakum dan dimop",sc_ret_2:"Kaca pintu masuk, pemegang dan cermin dibersihkan",
+sc_ret_3:"Rak paparan, kaunter dan kawasan juruwang dibersihkan habuk",sc_ret_4:"Bilik persalinan, pejabat belakang dan stor",
+sc_ret_5:"Pantri dan tandas pada kekerapan dipersetujui",sc_ret_6:"Sampah dikosongkan dan dipindahkan setiap hari",
+pr_ret_note:"Tidak termasuk mengendalikan barangan, menyusun semula inventori, barangan paparan rapuh dan kaca akses tinggi. Runcit mewah disebut harga selepas penilaian.",
+pr_fnb_t:"Pembersihan F&B",pr_fnb_sub:"Restoran, kafe, kedai roti, kiosk makanan dan dapur komersial. Penyelenggaraan harian rutin dengan prosedur keselamatan makanan.",
+pr_fnb_1:"Kiosk makanan kecil",pr_fnb_2:"Kafe / kedai roti kecil",pr_fnb_3:"Restoran kecil",pr_fnb_4:"Restoran sederhana",
+pr_fnb_5:"Restoran besar",pr_fnb_5f:"2 pembersih, 2–3 jam setiap seorang",pr_fnb_6:"Dapur pusat",pr_fnb_6f:"Tersuai",
+pr_fnb_o1:"Pembersihan am kafe kecil",pr_fnb_o2:"Pembersihan mendalam kafe/kiosk kecil",pr_fnb_o3:"Pembersihan mendalam restoran kecil",
+pr_fnb_o4:"Pembersihan mendalam restoran sederhana",pr_fnb_o5:"Restoran besar / dapur pusat",pr_fnb_o6:"Pembersihan mendalam lantai dapur",pr_fnb_o7:"Penyahgrisan dapur berat",
+sc_fnb_1:"Meja makan, tempat duduk dan lantai setiap lawatan",sc_fnb_2:"Lantai dapur dinyahgris (sisa ringan) dan dimop",
+sc_fnb_3:"Kaunter penyediaan makanan dan permukaan keluli tahan karat",sc_fnb_4:"Luaran peralatan, singki dan penutup longkang",
+sc_fnb_5:"Tong sampah dikosongkan dan dibersihkan seperti dipersetujui",sc_fnb_6:"Kawasan stor dan dinding dapur setiap minggu",
+pr_fnb_note:"Pakej bulanan ialah penyelenggaraan harian rutin, bukan penyahgrisan berat atau pembersihan peralatan penuh setiap hari. Harga pembersihan mendalam bergantung pada tahap gris, peralatan dan susun atur.",
+pr_reno_t:"Pembersihan Selepas Pengubahsuaian",pr_reno_sub:"Premis kediaman, komersial, pejabat dan runcit, harga mengikut keluasan lantai.",
+pr_reno_r1:"Sehingga 500 kaki persegi",pr_reno_r2:"501–750 kaki persegi",pr_reno_r3:"751–1,000 kaki persegi",
+pr_reno_r4:"1,001–1,300 kaki persegi",pr_reno_r5:"1,301–1,600 kaki persegi",pr_reno_r6:"1,601–2,000 kaki persegi",
+pr_reno_r7:"2,001–2,500 kaki persegi",pr_reno_r8:"2,501–3,000 kaki persegi",pr_reno_r9:"3,001–3,500 kaki persegi",
+pr_reno_r10:"3,501–4,000 kaki persegi",pr_reno_r11:"4,001–4,500 kaki persegi",pr_reno_r12:"4,501–5,000 kaki persegi",
+pr_reno_r13:"Melebihi 5,000 kaki persegi",
+pr_reno_c1:"Sehingga 500 kaki persegi",pr_reno_c2:"501–1,000 kaki persegi",pr_reno_c3:"1,001–2,000 kaki persegi",
+pr_reno_c4:"2,001–3,000 kaki persegi",pr_reno_c5:"Melebihi 3,000 kaki persegi",
+sc_reno_1:"Habuk halus pengubahsuaian divakum dan dilap dari semua permukaan",sc_reno_2:"Lantai divakum dengan teliti dan dimop berulang kali",
+sc_reno_3:"Bahagian dalam kabinet kosong, rak dan laci dilap",sc_reno_4:"Kaca dalaman, bingkai, ambang dan trek dibersihkan",
+sc_reno_5:"Dapur dan bilik air dibersihkan terperinci",sc_reno_6:"Pemeriksaan akhir dan pembersihan sentuhan",
+pr_reno_note:"Tidak termasuk pelupusan serpihan pembinaan, penyingkiran simen/cat berat, pencucian lantai mesin dan pembersihan tingkap aras tinggi atau luaran. Foto tapak atau pemeriksaan mungkin diperlukan sebelum mengesahkan tenaga kerja dan caj.",
+how_kicker:"Cara Tempahan",how_title:"Tempah dalam empat langkah mudah",
+how_sub:"Hantar permintaan dalam talian atau melalui WhatsApp. Kami mengesahkan setiap tempahan secara peribadi — tiada bayaran sehingga tempahan anda disahkan.",
+how1_t:"Hantar permintaan",how1_p:"Pilih perkhidmatan, tarikh dan masa anda, dan beritahu kami tentang premis anda. Tempah sehingga sebulan lebih awal, Isnin hingga Sabtu.",
+how2_t:"Kami sahkan",how2_p:"Pasukan kami menyemak ketersediaan pembersih dan mengesahkan tempahan serta harga akhir anda melalui WhatsApp.",
+how3_t:"Bayar melalui PayNow",how3_p:"Bayar melalui PayNow atau pindahan bank selepas pengesahan. Resit dihantar melalui e-mel atau WhatsApp.",
+how4_t:"Kami membersih",how4_p:"Peringatan sehari sebelum. Kru terlatih kami tiba mengikut jadual dan membersih mengikut senarai semak yang dipersetujui.",
+book_kicker:"Permintaan Tempahan",book_title:"Minta perkhidmatan pembersihan",
+book_sub:"Isi borang dan hantar kepada kami melalui WhatsApp. Kami akan mengesahkan ketersediaan dan harga akhir sebelum anda membayar apa-apa.",
+f_service:"Perkhidmatan",
+opt_res_regular:"Kediaman — Berkala Mingguan ($17/jam)",opt_res_once:"Kediaman — Am Sekali ($20/jam)",
+opt_res_spring:"Kediaman — Pembersihan Musim Bunga",opt_res_move:"Kediaman — Masuk / Keluar Rumah",
+opt_reno_res:"Selepas Pengubahsuaian — Kediaman",opt_office:"Pembersihan Pejabat",opt_retail:"Pembersihan Kedai Runcit",opt_fnb:"Pembersihan F&B",
+opt_reno_comm:"Selepas Pengubahsuaian — Komersial",opt_specialized:"Pembersihan Khusus (sebut harga)",
+f_hours:"Jam setiap lawatan",f_date:"Tarikh pilihan",f_date_hint:"Isnin hingga Sabtu, sehingga sebulan lebih awal. Tempahan hari yang sama tertakluk kepada pengesahan.",
+f_time:"Masa mula pilihan",f_time_hint:"Waktu operasi 9 pagi–9 malam.",
+f_name:"Nama anda",f_mobile:"Nombor mudah alih / WhatsApp",f_email:"E-mel (untuk resit, pilihan)",
+f_postal:"Kod pos",f_address:"Alamat",f_notes:"Nota (jenis/saiz hartanah, haiwan peliharaan, akses, keutamaan)",
+sum_title:"Permintaan Anda",sum_service:"Perkhidmatan",sum_option:"Pilihan",sum_when:"Tarikh & masa",
+sum_est_note:"Harga anggaran. Harga akhir disahkan oleh pasukan kami sebelum bayaran. Tiada GST.",
+sum_send:"Hantar Permintaan melalui WhatsApp",
+sum_policy:"Pembatalan atau penjadualan semula percuma sehingga 12 jam sebelum sesi anda, dengan bayaran balik penuh.",
+faq_kicker:"Soalan Lazim",faq_title:"Soalan lazim",
+faq1_q:"Kawasan mana yang anda liputi?",faq1_a:"Kami berkhidmat kepada pelanggan di seluruh Singapura, Isnin hingga Sabtu, 9 pagi hingga 9 malam. Khidmat pelanggan tersedia Isnin hingga Jumaat, 9 pagi hingga 6 petang.",
+faq2_q:"Bagaimana tempahan dan bayaran berfungsi?",faq2_a:"Hantar permintaan tempahan dalam talian atau melalui WhatsApp. Kami menyemak ketersediaan pembersih dan mengesahkan tempahan serta harga akhir anda. Hanya selepas itu anda membayar, melalui PayNow atau pindahan bank. Resit anda dihantar melalui e-mel atau WhatsApp, dan kami mengingatkan anda sehari sebelum sesi anda.",
+faq3_q:"Adakah saya perlu menyediakan peralatan pembersihan?",faq3_a:"Untuk pembersihan kediaman, sila sediakan peralatan pembersihan rumah anda (vakum, mop, kain). Kami menyediakan bahan kimia pembersihan. Untuk kontrak komersial, peralatan dan bahan guna habis dipersetujui dalam kontrak.",
+faq4_q:"Bolehkah saya mendapat pembersih yang sama setiap minggu?",faq4_a:"Ya, pelan mingguan berulang boleh diatur, dan kami akan menugaskan pembersih yang sama jika boleh. Pembersihan kediaman berkala bermula dari $17/jam dengan kontrak minimum sebulan.",
+faq5_q:"Apakah polisi pembatalan anda?",faq5_a:"Batalkan atau jadualkan semula secara percuma sehingga 12 jam sebelum sesi anda, dengan bayaran balik penuh bagi sebarang bayaran yang dibuat. Sila hubungi kami melalui WhatsApp untuk membuat perubahan.",
+faq6_q:"Adakah anda membersihkan pejabat, kedai dan restoran?",faq6_a:"Ya — pembersihan pejabat dari $280/bulan, kedai runcit dari $650/bulan dan F&B dari $1,350/bulan, dengan senarai semak skop terperinci. Hantar mesej kepada kami di WhatsApp atau e-mel untuk sebut harga tanpa obligasi.",
+faq7_q:"Bagaimana dengan pembersihan permaidani, sofa atau tilam?",faq7_a:"Perkhidmatan khusus seperti pembersihan permaidani, sofa dan tilam, pembersihan mendalam tandas dan pencucian tekanan disebut harga secara individu. WhatsApp kami dengan foto untuk sebut harga pantas.",
+contact_kicker:"Hubungi Kami",contact_title:"Dapatkan sebut harga tanpa obligasi",
+contact_sub:"Untuk pembersihan korporat dan komersial, atau apa-apa yang tidak disenaraikan, hubungi kami melalui WhatsApp, telefon atau e-mel.",
+contact_wa_sub:"Paling pantas untuk tempahan & sebut harga",contact_phone:"Telefon",contact_phone_sub:"Khidmat pelanggan Isnin–Jumaat, 9 pagi–6 petang",
+contact_email_sub:"Pertanyaan korporat dialu-alukan",
+foot_copy:"© 2026 A.W. CleanPro Services Pte Ltd. Profesional · Boleh Dipercayai · Komprehensif.",
+foot_terms:"Terma dan syarat terpakai. Harga akhir tertakluk kepada saiz premis, keperluan pembersihan dan kekerapan."
+}
+};
+
+var STR = {
+en:{hours:"Hours per visit",flat:"Flat type",size:"Premises size",package:"Package",estab:"Establishment",type:"Cleaning type",
+per_visit:"/ visit",per_month:"/ month",from:"From ",quotation:"Quotation",est_total:"Estimated total",
+hint_regular:"Weekly service, minimum 1-month contract. $17/hr.",hint_once:"Minimum 3 hours. $20/hr.",
+hint_quote:"Final price by quotation after we review your premises.",
+postal_ok:"✓ We cover your area — islandwide service.",
+err_name:"Please enter your name.",err_mobile:"Please enter a valid Singapore mobile number.",
+err_postal:"Please enter a 6-digit postal code.",err_address:"Please enter the address.",
+err_date:"Please choose a date (Monday to Saturday, within one month).",
+err_sunday:"We are closed on Sundays — please choose Monday to Saturday.",
+err_past:"Please choose a future date.",err_far:"Bookings open up to one month ahead.",
+hrs:function(h){return h+" hours";}},
+zh:{hours:"每次时数",flat:"房型",size:"场所面积",package:"方案",estab:"业态",type:"清洁类型",
+per_visit:"/ 次",per_month:"/ 月",from:"",quotation:"另行报价",est_total:"预计总额",
+hint_regular:"每周服务，最少1个月合约。$17/小时。",hint_once:"最少3小时。$20/小时。",
+hint_quote:"我们查看您的场所后报价确定最终价格。",
+postal_ok:"✓ 我们覆盖您的地区——全岛服务。",
+err_name:"请输入您的姓名。",err_mobile:"请输入有效的新加坡手机号码。",
+err_postal:"请输入6位邮政编码。",err_address:"请输入地址。",
+err_date:"请选择日期（周一至周六，一个月内）。",
+err_sunday:"我们周日休息——请选择周一至周六。",
+err_past:"请选择未来的日期。",err_far:"预订最多提前一个月。",
+hrs:function(h){return h+" 小时";}},
+ms:{hours:"Jam setiap lawatan",flat:"Jenis flat",size:"Saiz premis",package:"Pakej",estab:"Premis",type:"Jenis pembersihan",
+per_visit:"/ lawatan",per_month:"/ bulan",from:"Dari ",quotation:"Sebut harga",est_total:"Jumlah anggaran",
+hint_regular:"Perkhidmatan mingguan, kontrak minimum 1 bulan. $17/jam.",hint_once:"Minimum 3 jam. $20/jam.",
+hint_quote:"Harga akhir melalui sebut harga selepas kami menyemak premis anda.",
+postal_ok:"✓ Kami meliputi kawasan anda — perkhidmatan seluruh pulau.",
+err_name:"Sila masukkan nama anda.",err_mobile:"Sila masukkan nombor mudah alih Singapura yang sah.",
+err_postal:"Sila masukkan kod pos 6 digit.",err_address:"Sila masukkan alamat.",
+err_date:"Sila pilih tarikh (Isnin hingga Sabtu, dalam masa sebulan).",
+err_sunday:"Kami tutup pada hari Ahad — sila pilih Isnin hingga Sabtu.",
+err_past:"Sila pilih tarikh akan datang.",err_far:"Tempahan dibuka sehingga sebulan lebih awal.",
+hrs:function(h){return h+" jam";}}
+};
+
+var SERVICES = {
+"res-regular":{labelKey:"hours",hintKey:"hint_regular",options:function(L){return [3,4,5,6].map(function(h){return{v:h+"h",t:STR[L].hrs(h),price:17*h,unit:"per_visit"};});}},
+"res-once":{labelKey:"hours",hintKey:"hint_once",options:function(L){return [3,4,5,6,7,8].map(function(h){return{v:h+"h",t:STR[L].hrs(h),price:20*h,unit:"per_visit"};});}},
+"res-spring":{labelKey:"flat",options:function(){return[
+ {v:"2/3-room HDB",t:"2/3-room HDB",price:300,from:true},
+ {v:"4-room HDB",t:"4-room HDB",price:400,from:true},
+ {v:"5-room HDB",t:"5-room HDB",price:450,from:true},
+ {v:"Condo / Landed",t:"Condo / Landed",quote:true}];}},
+"res-move":{labelKey:"flat",options:function(){return[
+ {v:"2-room HDB",t:"2-room HDB",price:300,from:true},
+ {v:"3-room HDB",t:"3-room HDB",price:350,from:true},
+ {v:"4-room HDB",t:"4-room HDB",price:400,from:true},
+ {v:"5-room HDB",t:"5-room HDB",price:450,from:true}];}},
+"reno-res":{labelKey:"size",options:function(){return[
+ ["Up to 500 sqft",300],["501-750 sqft",350],["751-1,000 sqft",400],["1,001-1,300 sqft",450],
+ ["1,301-1,600 sqft",550],["1,601-2,000 sqft",730],["2,001-2,500 sqft",830],["2,501-3,000 sqft",1000],
+ ["3,001-3,500 sqft",1180],["3,501-4,000 sqft",1310],["4,001-4,500 sqft",1510],["4,501-5,000 sqft",1650]
+].map(function(x){return{v:x[0],t:x[0],price:x[1]};}).concat([{v:"Above 5,000 sqft",t:"Above 5,000 sqft",quote:true}]);}},
+"office":{labelKey:"package",hintKey:"hint_quote",options:function(){return[
+ {v:"Basic - 1x weekly",t:"Basic — 1× weekly, 3 hrs",price:280,from:true,unit:"per_month"},
+ {v:"Essential - 2x weekly",t:"Essential — 2× weekly, 3 hrs",price:520,from:true,unit:"per_month"},
+ {v:"Standard - daily weekday",t:"Standard — 5× weekly, 3 hrs",price:1350,from:true,unit:"per_month"},
+ {v:"One-time general cleaning",t:"One-time general cleaning",price:110,from:true},
+ {v:"Deep cleaning",t:"Deep cleaning",price:250,from:true},
+ {v:"Special / customized",t:"Special / customized hours",quote:true}];}},
+"retail":{labelKey:"size",hintKey:"hint_quote",options:function(){return[
+ {v:"Up to 800 sqft",t:"Up to 800 sqft",price:650,from:true,unit:"per_month"},
+ {v:"801-1,500 sqft",t:"801–1,500 sqft",price:800,from:true,unit:"per_month"},
+ {v:"1,501-2,500 sqft",t:"1,501–2,500 sqft",price:1000,from:true,unit:"per_month"},
+ {v:"2,501-4,000 sqft",t:"2,501–4,000 sqft",price:1500,from:true,unit:"per_month"},
+ {v:"4,001-5,000 sqft",t:"4,001–5,000 sqft",price:3400,from:true,unit:"per_month"},
+ {v:"Above 5,000 sqft",t:"Above 5,000 sqft",quote:true}];}},
+"fnb":{labelKey:"estab",hintKey:"hint_quote",options:function(){return[
+ {v:"Small food kiosk",t:"Small food kiosk — 1.5 hrs/visit",price:1350,unit:"per_month"},
+ {v:"Small cafe / bakery",t:"Small café / bakery — 2 hrs/visit",price:1750,unit:"per_month"},
+ {v:"Small restaurant",t:"Small restaurant — 2.5 hrs/visit",price:2150,unit:"per_month"},
+ {v:"Medium restaurant",t:"Medium restaurant — 3 hrs/visit",price:2520,unit:"per_month"},
+ {v:"Large restaurant",t:"Large restaurant — 2 cleaners",price:3360,from:true,unit:"per_month"},
+ {v:"Central kitchen",t:"Central kitchen",quote:true},
+ {v:"One-time / deep cleaning",t:"One-time / deep cleaning",quote:true}];}},
+"reno-comm":{labelKey:"size",hintKey:"hint_quote",options:function(){return[
+ {v:"Up to 500 sqft",t:"Up to 500 sqft",price:350,from:true},
+ {v:"501-1,000 sqft",t:"501–1,000 sqft",price:450,from:true},
+ {v:"1,001-2,000 sqft",t:"1,001–2,000 sqft",price:600,from:true},
+ {v:"2,001-3,000 sqft",t:"2,001–3,000 sqft",price:950,from:true},
+ {v:"Above 3,000 sqft",t:"Above 3,000 sqft",quote:true}];}},
+"specialized":{labelKey:"type",hintKey:"hint_quote",options:function(){return[
+ "Carpet cleaning","Sofa / upholstery cleaning","Mattress cleaning","Toilet deep cleaning",
+ "Interior window deep cleaning","Oven deep cleaning","Refrigerator deep cleaning",
+ "Pressure washing","Curtain steam cleaning","Other"
+].map(function(x){return{v:x,t:x,quote:true};});}}
+};
+
+var lang = "en";
+var originals = [];
+function $(id){return document.getElementById(id);}
+function money(n){return "$"+n.toLocaleString("en-SG");}
+
+function lookup(dict,key){
+  if(dict[key]) return dict[key];
+  var m = key.match(/^from(\d+)/);
+  if(m) return (lang==="zh" ? "$"+Number(m[1]).toLocaleString("en-SG")+"起" : STR[lang].from+"$"+Number(m[1]).toLocaleString("en-SG"));
+  var base = key.replace(/\d+$/,"").replace(/_mo\d*$/,"_mo");
+  if(dict[base]) return dict[base];
+  base = key.replace(/2$/,"");
+  if(dict[base]) return dict[base];
+  return null;
+}
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l==="zh" ? "zh-CN" : l==="ms" ? "ms" : "en";
+  document.querySelectorAll(".lang button").forEach(function(b){b.classList.toggle("active",b.dataset.lang===l);});
+  originals.forEach(function(o){
+    if(l==="en"){ o.el.innerHTML = o.html; return; }
+    var t = lookup(I18N[l], o.key);
+    if(t) o.el.innerHTML = t;
+  });
+  try{ localStorage.setItem("cleanpro-lang", l); }catch(e){}
+  onServiceChange(true);
+}
+
+function showPrice(name){
+  document.querySelectorAll("#priceTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.panel===name);});
+  document.querySelectorAll(".price-panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+name);});
+}
+
+function currentOption(){
+  var svc = $("f-service").value;
+  var opts = SERVICES[svc].options(lang);
+  var idx = Math.max(0, $("f-sub").selectedIndex);
+  return {svc:svc, opt:opts[idx] || opts[0]};
+}
+function onServiceChange(keep){
+  var svc = $("f-service").value;
+  var def = SERVICES[svc];
+  var prev = keep ? $("f-sub").selectedIndex : 0;
+  $("f-sub-label").textContent = STR[lang][def.labelKey];
+  $("f-sub-hint").textContent = def.hintKey ? STR[lang][def.hintKey] : "";
+  var sel = $("f-sub");
+  sel.innerHTML = "";
+  def.options(lang).forEach(function(o){
+    var el = document.createElement("option");
+    el.value = o.v; el.textContent = o.t;
+    sel.appendChild(el);
+  });
+  if(prev > 0 && prev < sel.options.length) sel.selectedIndex = prev;
+  updateSummary();
+}
+function fmtDate(ds){
+  if(!ds) return "—";
+  var d = new Date(ds+"T00:00:00");
+  var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return days[d.getDay()]+" "+d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear();
+}
+function updateSummary(){
+  var c = currentOption();
+  var svcSel = $("f-service");
+  $("s-service").textContent = svcSel.options[svcSel.selectedIndex].textContent;
+  $("s-option").textContent = c.opt.t;
+  var date = $("f-date").value, time = $("f-time").value;
+  $("s-when").textContent = date ? fmtDate(date)+(time ? " · "+time : "") : "—";
+  var est = $("s-est");
+  if(c.opt.quote){ est.textContent = STR[lang].quotation; }
+  else{
+    var prefix = c.opt.from ? (lang==="zh" ? "" : STR[lang].from) : "";
+    var suffix = (c.opt.from && lang==="zh") ? "起" : "";
+    var unit = c.opt.unit ? " "+STR[lang][c.opt.unit] : "";
+    est.textContent = prefix + money(c.opt.price) + suffix + unit;
+  }
+  var postal = $("f-postal").value.trim();
+  $("postal-hint").textContent = /^\d{6}$/.test(postal) ? STR[lang].postal_ok : "";
+}
+function showErr(id,msg){
+  var e = $(id);
+  if(msg){ e.textContent = msg; e.style.display = "block"; }
+  else e.style.display = "none";
+  return !msg;
+}
+function validate(){
+  var S = STR[lang], ok = true;
+  ok = showErr("err-name", $("f-name").value.trim() ? "" : S.err_name) && ok;
+  var mobile = $("f-mobile").value.replace(/[\s-]/g,"").replace(/^\+65/,"");
+  ok = showErr("err-mobile", /^[89]\d{7}$/.test(mobile) ? "" : S.err_mobile) && ok;
+  ok = showErr("err-postal", /^\d{6}$/.test($("f-postal").value.trim()) ? "" : S.err_postal) && ok;
+  ok = showErr("err-address", $("f-address").value.trim() ? "" : S.err_address) && ok;
+  var ds = $("f-date").value, derr = "";
+  if(!ds) derr = S.err_date;
+  else{
+    var d = new Date(ds+"T00:00:00"), today = new Date(); today.setHours(0,0,0,0);
+    var max = new Date(today); max.setDate(max.getDate()+31);
+    if(d < today) derr = S.err_past;
+    else if(d > max) derr = S.err_far;
+    else if(d.getDay() === 0) derr = S.err_sunday;
+  }
+  ok = showErr("err-date", derr) && ok;
+  return ok;
+}
+function sendBooking(){
+  if(!validate()){
+    document.querySelector(".book-form").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var c = currentOption();
+  var svcEn = {"res-regular":"Residential - Regular Weekly","res-once":"Residential - One-Time General",
+    "res-spring":"Residential - Spring Cleaning","res-move":"Residential - Move-In/Move-Out",
+    "reno-res":"Post-Renovation - Residential","office":"Office Cleaning","retail":"Retail Outlet Cleaning",
+    "fnb":"F&B Cleaning","reno-comm":"Post-Renovation - Commercial","specialized":"Specialized Cleaning"}[c.svc];
+  var est = c.opt.quote ? "Quotation" :
+    (c.opt.from ? "From " : "") + money(c.opt.price) + (c.opt.unit==="per_month" ? "/month" : c.opt.unit==="per_visit" ? "/visit" : "");
+  var lines = [
+    "Hello A.W. CleanPro, I would like to request a cleaning booking.",
+    "",
+    "Service: " + svcEn,
+    "Option: " + c.opt.v,
+    "Estimated price: " + est,
+    "Preferred date: " + fmtDate($("f-date").value),
+    "Preferred start time: " + $("f-time").value,
+    "Name: " + $("f-name").value.trim(),
+    "Mobile: " + $("f-mobile").value.trim()
+  ];
+  if($("f-email").value.trim()) lines.push("Email: " + $("f-email").value.trim());
+  lines.push("Address: " + $("f-address").value.trim() + " (S" + $("f-postal").value.trim() + ")");
+  if($("f-notes").value.trim()) lines.push("Notes: " + $("f-notes").value.trim());
+  window.open("https://wa.me/6588499213?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+}
+
+(function init(){
+  document.querySelectorAll("[data-i18n],[data-i18n-html]").forEach(function(el){
+    originals.push({el:el, key:el.dataset.i18n || el.dataset.i18nHtml, html:el.innerHTML});
+  });
+  var timeSel = $("f-time");
+  for(var h=9; h<=18; h++){
+    var label = (h<=12 ? h : h-12) + ":00 " + (h<12 ? "AM" : "PM");
+    var o = document.createElement("option");
+    o.value = label; o.textContent = label;
+    timeSel.appendChild(o);
+  }
+  timeSel.value = "9:00 AM";
+  var today = new Date(), max = new Date(); max.setDate(max.getDate()+31);
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  $("f-date").min = iso(today); $("f-date").max = iso(max);
+  var saved = null;
+  try{ saved = localStorage.getItem("cleanpro-lang"); }catch(e){}
+  if(saved && saved!=="en" && I18N[saved]) setLang(saved);
+  else onServiceChange();
+})();
+</script>
+</body>
+</html>
