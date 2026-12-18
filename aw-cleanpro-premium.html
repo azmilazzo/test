@@ -293,6 +293,31 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
   .hd .logo{height:34px}
 }
 
+/* ===== Interactive layer: scroll-focus services + cleaning animation ===== */
+#scrollbar-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:95;background:var(--grad);border-radius:0 3px 3px 0;box-shadow:0 2px 10px rgba(109,74,255,.5)}
+.card{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,opacity .45s,border-color .45s}
+.card .detail{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.2,1),opacity .45s,margin .45s;margin-top:0}
+.card .detail .dlabel{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
+.card:nth-child(1) .detail .dlabel{color:#8fe3ff}
+.card .detail ul{margin-bottom:4px}
+.card.focused{transform:scale(1.035);box-shadow:0 34px 70px rgba(11,30,75,.22);border-color:#9cc2fb;z-index:2}
+.card.focused .detail{max-height:220px;opacity:1;margin-top:6px}
+.card.focused .ic{animation:wiggle 1.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-2px)}}
+.cards.focusing .card:not(.focused){opacity:.62;transform:scale(.985)}
+/* mop cleaner that sweeps across the bottom as you scroll */
+#mop-wrap{position:fixed;bottom:14px;left:4%;width:74px;height:84px;z-index:70;pointer-events:none;transition:left .12s linear;filter:drop-shadow(0 10px 18px rgba(11,30,75,.25))}
+#mop-wrap .mop{transform-origin:50% 88%;animation:sweep 1.15s ease-in-out infinite}
+#mop-wrap.idle .mop{animation-duration:2.6s}
+@keyframes sweep{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+.sparkle{position:fixed;z-index:69;pointer-events:none;color:#6d4aff;font-size:15px;animation:spark 1.15s ease-out forwards;text-shadow:0 0 8px rgba(109,74,255,.7)}
+@keyframes spark{0%{opacity:0;transform:translateY(6px) scale(.5) rotate(0deg)}25%{opacity:1}100%{opacity:0;transform:translateY(-42px) scale(1.25) rotate(70deg)}}
+@media(max-width:960px){#mop-wrap{bottom:96px;width:56px;height:64px}}
+@media(prefers-reduced-motion:reduce){
+  #mop-wrap .mop,.card.focused .ic,.hero::before,.hero::after{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -363,7 +388,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_res_1">Weekly regular from $17/hr</li>
           <li data-i18n="svc_res_2">One-time from $20/hr, min. 3 hours</li>
           <li data-i18n="svc_res_3">Spring &amp; move-in/out by flat type</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="scope_t">What's included</div><ul><li data-i18n="sc_res_1">Living room &amp; bedrooms: dusting, mirrors, vacuum and mop</li><li data-i18n="sc_res_2">Kitchen: worktops, sink, hob, backsplash, cabinet exteriors</li><li data-i18n="sc_res_3">Bathrooms: toilet bowls, basins, shower surfaces, mirrors</li></ul></div>
         <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('residential')" data-i18n="see_rates">See Rates</a>
       </div>
       <div class="card">
@@ -375,7 +400,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_off_1">Weekly to daily weekday packages</li>
           <li data-i18n="svc_off_2">One-time &amp; deep cleaning available</li>
           <li data-i18n="svc_off_3">Customized hours by quotation</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="scope_t">What's included</div><ul><li data-i18n="sc_off_1">Workstations, meeting rooms and reception wiped down</li><li data-i18n="sc_off_2">Carpets vacuumed; tiled/vinyl floors swept and mopped</li><li data-i18n="sc_off_3">Pantry countertops, sinks and appliance exteriors</li></ul></div>
         <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('office')" data-i18n="see_rates">See Rates</a>
       </div>
       <div class="card">
@@ -387,7 +412,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_ret_1">Daily visits, Monday to Saturday</li>
           <li data-i18n="svc_ret_2">Priced by outlet size</li>
           <li data-i18n="svc_ret_3">Luxury retail by quotation</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="scope_t">What's included</div><ul><li data-i18n="sc_ret_1">Retail floors swept, vacuumed and mopped</li><li data-i18n="sc_ret_2">Entrance glass, handles and mirrors cleaned</li><li data-i18n="sc_ret_3">Display shelves, counters and cashier area dusted</li></ul></div>
         <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('retail')" data-i18n="see_rates">See Rates</a>
       </div>
       <div class="card">
@@ -399,7 +424,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_fnb_1">Daily packages by establishment type</li>
           <li data-i18n="svc_fnb_2">One-time &amp; deep cleaning available</li>
           <li data-i18n="svc_fnb_3">Kitchen degreasing by quotation</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="scope_t">What's included</div><ul><li data-i18n="sc_fnb_1">Dining tables, seating and floors every visit</li><li data-i18n="sc_fnb_2">Kitchen floor de-greased (light residue) and mopped</li><li data-i18n="sc_fnb_3">Food preparation counters and stainless-steel surfaces</li></ul></div>
         <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('fnb')" data-i18n="see_rates">See Rates</a>
       </div>
       <div class="card">
@@ -411,7 +436,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_reno_1">Residential &amp; commercial</li>
           <li data-i18n="svc_reno_2">Priced by square footage</li>
           <li data-i18n="svc_reno_3">Final inspection included</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="scope_t">What's included</div><ul><li data-i18n="sc_reno_1">Fine renovation dust vacuumed and wiped from all surfaces</li><li data-i18n="sc_reno_2">Floors thoroughly vacuumed and repeatedly mopped</li><li data-i18n="sc_reno_3">Empty cabinet interiors, shelves and drawers wiped</li></ul></div>
         <a class="btn btn-ghost btn-sm" href="#pricing" onclick="showPrice('reno')" data-i18n="see_rates">See Rates</a>
       </div>
       <div class="card">
@@ -423,7 +448,7 @@ footer{background:linear-gradient(160deg,#081636,#0b1e4b)}
           <li data-i18n="svc_spec_1">Add-on to a booking or standalone</li>
           <li data-i18n="svc_spec_2">Assessed by item and condition</li>
           <li data-i18n="svc_spec_3">Fast quotation via WhatsApp</li>
-        </ul>
+        </ul><div class="detail"><div class="dlabel" data-i18n="svc_spec_from">WhatsApp for quotation</div><ul><li data-i18n="svc_spec_2">Assessed by item and condition</li></ul></div>
         <a class="btn btn-wa btn-sm" href="https://wa.me/6588499213" target="_blank" rel="noopener" data-i18n="wa_quote">WhatsApp for Quotation</a>
       </div>
     </div>
@@ -1300,6 +1325,73 @@ function sendBooking(){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, {threshold:.12});
   targets.forEach(function(el){ io.observe(el); });
+})();
+</script>
+<script>
+(function(){
+  var bar = document.createElement('div'); bar.id = 'scrollbar-progress'; document.body.appendChild(bar);
+  var mopWrap = document.createElement('div'); mopWrap.id = 'mop-wrap'; mopWrap.className = 'idle';
+  mopWrap.innerHTML = '<svg class="mop" viewBox="0 0 74 84" width="100%" height="100%">'
+    + '<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#1e7bf0"/><stop offset=".55" stop-color="#6d4aff"/><stop offset="1" stop-color="#22c3ee"/></linearGradient></defs>'
+    + '<rect x="34" y="2" width="6" height="46" rx="3" fill="url(#mg)" transform="rotate(14 37 25)"/>'
+    + '<path d="M22 50 Q37 40 52 50 L56 74 Q37 82 18 74 Z" fill="url(#mg)" opacity=".92"/>'
+    + '<path d="M26 54 L24 72 M33 52 L32 76 M40 52 L41 76 M47 54 L50 72" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'
+    + '<ellipse cx="37" cy="80" rx="20" ry="3" fill="#0b1e4b" opacity=".14"/></svg>';
+  document.body.appendChild(mopWrap);
+
+  var cardsWrap = document.querySelector('.cards');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var ticking = false, idleTimer = null, lastSpark = 0;
+
+  function spawnSparkle(){
+    var now = Date.now();
+    if(now - lastSpark < 160) return;
+    lastSpark = now;
+    var r = mopWrap.getBoundingClientRect();
+    var s = document.createElement('div');
+    s.className = 'sparkle'; s.textContent = '✦';
+    s.style.left = (r.left + r.width/2 + (Math.random()*44-22)) + 'px';
+    s.style.top = (r.bottom - 18 - Math.random()*10) + 'px';
+    s.style.color = ['#6d4aff','#1e7bf0','#22c3ee'][Math.floor(Math.random()*3)];
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1200);
+  }
+
+  function update(){
+    ticking = false;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    bar.style.width = (p * 100) + '%';
+    mopWrap.style.left = (4 + p * 84) + '%';
+    mopWrap.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ mopWrap.classList.add('idle'); }, 900);
+    if(scrollY > 60) spawnSparkle();
+
+    /* services auto-expand: card nearest viewport centre gets focus */
+    var wrapRect = cardsWrap.getBoundingClientRect();
+    var inServices = wrapRect.top < innerHeight * 0.85 && wrapRect.bottom > innerHeight * 0.15;
+    if(!inServices){
+      cardsWrap.classList.remove('focusing');
+      cards.forEach(function(c){ c.classList.remove('focused'); });
+      return;
+    }
+    var centre = innerHeight / 2, best = null, bestDist = 1e9;
+    cards.forEach(function(c){
+      var r = c.getBoundingClientRect();
+      var d = Math.abs((r.top + r.height/2) - centre);
+      if(d < bestDist){ bestDist = d; best = c; }
+    });
+    cardsWrap.classList.add('focusing');
+    cards.forEach(function(c){ c.classList.toggle('focused', c === best); });
+  }
+  addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  addEventListener('resize', update);
+  update();
 })();
 </script>
 </body>
