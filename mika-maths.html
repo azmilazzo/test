@@ -45,6 +45,7 @@ textarea:focus,input.ans:focus{outline:none;border-color:var(--b);box-shadow:0 0
 .btn-nav{background:#fff;color:var(--ink);border:2.5px solid #e2e8f8;min-width:104px}
 .btn-nav:disabled{opacity:.35;cursor:default}
 .btn-done{background:linear-gradient(92deg,#1faa55,#2fbf71);color:#fff;box-shadow:0 12px 26px rgba(47,191,113,.35)}
+.paper-note{background:var(--bg);border:2px dashed #c9d4f2;border-radius:16px;padding:13px 16px;font-weight:800;color:var(--muted);font-size:15.5px;text-align:center}
 .cheer{text-align:center;font-family:'Fredoka',sans-serif;font-size:18px;color:var(--a);min-height:26px;margin-top:16px}
 .dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .dots button{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.8);font-family:'Fredoka',sans-serif;font-size:14px;color:var(--muted);cursor:pointer;box-shadow:0 5px 14px rgba(28,36,64,.10);transition:all .15s}
@@ -83,7 +84,7 @@ textarea:focus,input.ans:focus{outline:none;border-color:var(--b);box-shadow:0 0
   <div class="card" id="card"></div>
   <div class="cheer" id="cheer"></div>
   <div class="dots" id="dots"></div>
-  <button class="reset" onclick="resetAll()">Start over (clear my answers)</button>
+  <button class="reset" onclick="resetAll()">Start over (clear my stars)</button>
 </div>
 <script>
 var DATA = {"sections": [{"title": "Whole Numbers — Basic", "icon": "🔢", "instruction": "Read each question carefully, show your working and write your answer in a complete sentence.", "questions": ["A library has 24,568 English books and 18,795 Malay books. How many books are there altogether?", "A factory produced 85,240 bottles of water. It sold 37,856 bottles. How many bottles were left?", "A supermarket received 48 boxes of biscuits. Each box contained 125 packets of biscuits. How many packets of biscuits did the supermarket receive?", "A company distributed $15,840 equally among 24 employees. How much money did each employee receive?"]}, {"title": "Whole Numbers — Intermediate", "icon": "🧮", "instruction": "Show your working clearly.", "questions": ["A shopkeeper bought 250 school bags at $18 each. He sold all the school bags at $25 each. How much profit did he make?", "A stadium has 125 rows of seats. Each row has 48 seats. If 4,785 seats were occupied, how many seats were empty?", "A farmer collected 2,850 eggs on Monday. He collected 375 fewer eggs on Tuesday than on Monday. How many eggs did he collect over the two days?", "A school bought 1,250 notebooks. After giving 35 notebooks to each of 28 classes, how many notebooks were left?"]}, {"title": "Whole Numbers — Challenging", "icon": "🏆", "instruction": "Think carefully! Use model drawing if it helps.", "questions": ["Adam and Ben have $1,680 altogether. Adam has $360 more than Ben. How much money does each of them have?", "Mrs Tan bought 36 chairs and 12 tables. Each table cost $85, and each chair cost $28 less than a table. How much did Mrs Tan spend altogether?"]}, {"title": "Fractions — Basic", "icon": "🍕", "instruction": "Show all working clearly. Simplify your fractions to their lowest terms.", "questions": ["Sarah had $360. She spent ⅖ of her money on clothes. How much money did she have left?", "A farmer harvested 840 mangoes. He sold ⅜ of them in the morning. How many mangoes did he sell?", "A water tank contained 120 litres of water. Ali used ⅓ of the water in the morning and ¼ of the original amount in the afternoon. How much water remained?", "Mary used ¾ kg of flour to bake a cake and ⅔ kg of flour to bake cookies. How much flour did she use altogether?"]}, {"title": "Fractions — Intermediate", "icon": "🎯", "instruction": "Show all working clearly. Use model drawing where necessary.", "questions": ["Ben had 240 marbles. He gave ⅓ of his marbles to John and ¼ of the remaining marbles to Adam. How many marbles did Ben have left?", "Mrs Lim spent ⅗ of her money on groceries and had $120 left. How much money did she have at first?", "There were 480 pupils in a school hall. Of these pupils, ⅝ were girls. If ⅓ of the girls wore spectacles, how many girls wore spectacles?", "A roll of ribbon was 15 metres long. Each piece of ribbon was ¾ metre long. How many pieces could be cut from the roll?"]}, {"title": "Fractions — Challenging", "icon": "👑", "instruction": "Think carefully! Draw a model to help you.", "questions": ["Ahmad spent ¼ of his money on a pair of shoes and ⅖ of his remaining money on a bag. He had $180 left. How much money did he have at first?", "Sarah had ⅗ as many stickers as Jane. Jane had 120 more stickers than Sarah. How many stickers did they have altogether?"]}]};
@@ -133,18 +134,13 @@ function render(dir){
     + (isDone ? '<span class="qdone">⭐ Completed</span>' : '') + '</div>'
     + '<div class="instruction">'+s.instruction+'</div>'
     + '<div class="question">'+s.questions[state.q]+'</div>'
-    + '<label class="flabel">✏️ My working</label>'
-    + '<textarea id="work" rows="4" placeholder="Write your working here...">'+(state.work[id]||'')+'</textarea>'
-    + '<label class="flabel">💬 My answer in a complete sentence</label>'
-    + '<input class="ans" id="ans" placeholder="e.g. There are ... altogether." value="'+(state.ans[id]||'').replace(/"/g,'&quot;')+'">'
+    + '<div class="paper-note">✏️ Write your working and answer on foolscap paper.</div>'
     + '<div class="actions">'
     + '<button class="btn btn-nav" onclick="prev()" '+(state.sec===0&&state.q===0?'disabled':'')+'>⬅ Back</button>'
     + (isDone
         ? '<button class="btn btn-main" onclick="next()">'+(isLast?'Finish 🏁':'Next Question ➡')+'</button>'
         : '<button class="btn btn-done btn-main" onclick="markDone(this)">⭐ I\'m Done!</button>')
     + '</div>';
-  $('work').addEventListener('input', function(){ state.work[qid()] = this.value; save(); });
-  $('ans').addEventListener('input', function(){ state.ans[qid()] = this.value; save(); });
 }
 function goSection(i){ state.sec = i; state.q = 0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
 function goQ(i){ var dir = i < state.q ? 'l' : 'r'; state.q = i; save(); render(dir); }
@@ -198,7 +194,7 @@ function confetti(){
   }
 }
 function resetAll(){
-  if(confirm('Clear all answers and stars and start over?')){
+  if(confirm('Clear all stars and start over?')){
     state = {sec:0,q:0,done:{},work:{},ans:{}}; save();
     $('cheer').textContent = ''; render();
   }

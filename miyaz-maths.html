@@ -45,6 +45,7 @@ textarea:focus,input.ans:focus{outline:none;border-color:var(--b);box-shadow:0 0
 .btn-nav{background:#fff;color:var(--ink);border:2.5px solid #e2e8f8;min-width:104px}
 .btn-nav:disabled{opacity:.35;cursor:default}
 .btn-done{background:linear-gradient(92deg,#1faa55,#2fbf71);color:#fff;box-shadow:0 12px 26px rgba(47,191,113,.35)}
+.paper-note{background:var(--bg);border:2px dashed #c9d4f2;border-radius:16px;padding:13px 16px;font-weight:800;color:var(--muted);font-size:15.5px;text-align:center}
 .cheer{text-align:center;font-family:'Fredoka',sans-serif;font-size:18px;color:var(--a);min-height:26px;margin-top:16px}
 .dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .dots button{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.8);font-family:'Fredoka',sans-serif;font-size:14px;color:var(--muted);cursor:pointer;box-shadow:0 5px 14px rgba(28,36,64,.10);transition:all .15s}
@@ -83,7 +84,7 @@ textarea:focus,input.ans:focus{outline:none;border-color:var(--b);box-shadow:0 0
   <div class="card" id="card"></div>
   <div class="cheer" id="cheer"></div>
   <div class="dots" id="dots"></div>
-  <button class="reset" onclick="resetAll()">Start over (clear my answers)</button>
+  <button class="reset" onclick="resetAll()">Start over (clear my stars)</button>
 </div>
 <script>
 var DATA = {"sections": [{"title": "Multiplication Word Problems", "icon": "✖️", "instruction": "Read each question carefully. Show your working and write your answer in a complete sentence.", "questions": ["There are 6 baskets of apples. Each basket contains 8 apples. How many apples are there altogether?", "A teacher bought 7 packets of pencils. Each packet contains 12 pencils. How many pencils did the teacher buy altogether?", "A box contains 24 chocolates. How many chocolates are there in 8 such boxes?", "A school has 9 classrooms. There are 35 pupils in each classroom. How many pupils are there altogether?", "Ali saves $15 every week. How much money will he save in 8 weeks?", "A baker makes 125 cupcakes every day. How many cupcakes will he make in 6 days?", "There are 48 passengers on a bus. How many passengers are there on 7 such buses?", "Sarah has 36 stickers. Her brother has 4 times as many stickers as Sarah. How many stickers does her brother have?", "A farmer has 8 baskets of oranges. Each basket contains 45 oranges. He sells 120 oranges. How many oranges does he have left?", "Ben has 125 marbles. John has 3 times as many marbles as Ben. How many marbles do they have altogether?"]}, {"title": "Division — Basic", "icon": "➗", "instruction": "Show your working and write your answer in a complete sentence.", "questions": ["Mary has 48 sweets. She shares them equally among 6 friends. How many sweets does each friend receive?", "A teacher has 72 pencils. She puts 8 pencils into each box. How many boxes does she need?", "A farmer has 96 eggs. He packs them equally into 8 baskets. How many eggs are in each basket?", "Ahmad saves $135 over 5 weeks. He saves the same amount each week. How much does he save each week?", "A bakery made 248 cupcakes. The cupcakes were packed equally into 4 boxes. How many cupcakes were in each box?"]}, {"title": "Division with Remainders", "icon": "🍰", "instruction": "Show your working and write your answer in a complete sentence.", "questions": ["Sarah has 53 stickers. She shares them equally among 6 children. How many stickers does each child receive? How many stickers are left?", "A florist has 95 roses. She uses 8 roses to make each bouquet. How many complete bouquets can she make? How many roses are left?", "There are 157 pupils going on a school trip. Each van can carry 9 pupils. What is the minimum number of vans needed?"]}, {"title": "Challenging Questions", "icon": "🏆", "instruction": "Think carefully! Show your working step by step.", "questions": ["A shopkeeper had 360 oranges. He sold 72 oranges and packed the remaining oranges equally into 8 baskets. How many oranges were in each basket?", "John has $240. He has 4 times as much money as Peter. How much money do John and Peter have altogether?"]}]};
@@ -133,18 +134,13 @@ function render(dir){
     + (isDone ? '<span class="qdone">⭐ Completed</span>' : '') + '</div>'
     + '<div class="instruction">'+s.instruction+'</div>'
     + '<div class="question">'+s.questions[state.q]+'</div>'
-    + '<label class="flabel">✏️ My working</label>'
-    + '<textarea id="work" rows="4" placeholder="Write your working here...">'+(state.work[id]||'')+'</textarea>'
-    + '<label class="flabel">💬 My answer in a complete sentence</label>'
-    + '<input class="ans" id="ans" placeholder="e.g. There are ... altogether." value="'+(state.ans[id]||'').replace(/"/g,'&quot;')+'">'
+    + '<div class="paper-note">✏️ Write your working and answer on foolscap paper.</div>'
     + '<div class="actions">'
     + '<button class="btn btn-nav" onclick="prev()" '+(state.sec===0&&state.q===0?'disabled':'')+'>⬅ Back</button>'
     + (isDone
         ? '<button class="btn btn-main" onclick="next()">'+(isLast?'Finish 🏁':'Next Question ➡')+'</button>'
         : '<button class="btn btn-done btn-main" onclick="markDone(this)">⭐ I\'m Done!</button>')
     + '</div>';
-  $('work').addEventListener('input', function(){ state.work[qid()] = this.value; save(); });
-  $('ans').addEventListener('input', function(){ state.ans[qid()] = this.value; save(); });
 }
 function goSection(i){ state.sec = i; state.q = 0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
 function goQ(i){ var dir = i < state.q ? 'l' : 'r'; state.q = i; save(); render(dir); }
@@ -198,7 +194,7 @@ function confetti(){
   }
 }
 function resetAll(){
-  if(confirm('Clear all answers and stars and start over?')){
+  if(confirm('Clear all stars and start over?')){
     state = {sec:0,q:0,done:{},work:{},ans:{}}; save();
     $('cheer').textContent = ''; render();
   }
