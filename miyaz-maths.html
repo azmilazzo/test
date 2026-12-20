@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miyaz's Maths Quest — Primary 3 Mathematics</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap');
+:root{--a:#1e7bf0;--b:#22c3ee;--c:#2fbf71;--bg:#eef7ff;--ink:#1c2440;--muted:#64709a;
+--grad:linear-gradient(92deg,var(--a),var(--b));--shadow:0 18px 44px rgba(28,36,64,.16)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(80px);opacity:.5;z-index:0;pointer-events:none}
+body::before{width:520px;height:520px;right:-160px;top:-200px;background:var(--b)}
+body::after{width:440px;height:440px;left:-160px;bottom:-200px;background:var(--c)}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 18px 60px}
+header{text-align:center;padding:14px 0 6px}
+.avatar{width:84px;height:84px;margin:0 auto 10px;border-radius:28px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:var(--shadow);animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+h1{font-family:'Fredoka',sans-serif;font-size:36px;letter-spacing:.01em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.level{color:var(--muted);font-weight:800;margin-top:2px}
+.stars-bar{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border:2px solid #fff;border-radius:999px;padding:10px 18px;margin:20px 0 14px;box-shadow:0 10px 26px rgba(28,36,64,.10)}
+.stars-bar .count{font-family:'Fredoka',sans-serif;font-size:19px;white-space:nowrap}
+.track{flex:1;height:16px;background:#e6eaf6;border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(92deg,var(--c),var(--b),var(--a));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.pills button{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;border:2px solid #fff;background:rgba(255,255,255,.75);color:var(--muted);padding:9px 15px;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(28,36,64,.08);transition:all .18s}
+.pills button.active{background:var(--grad);color:#fff;transform:scale(1.05)}
+.pills button .mini{opacity:.75;font-size:12px}
+.card{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:2px solid #fff;border-radius:30px;padding:30px 28px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:var(--grad)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.qnum{font-family:'Fredoka',sans-serif;font-size:15px;background:var(--bg);color:var(--a);padding:6px 14px;border-radius:999px}
+.qdone{font-size:14px;font-weight:800;color:#1faa55;display:none}
+.instruction{color:var(--muted);font-weight:700;font-size:14.5px;margin-bottom:12px}
+.question{font-size:23px;font-weight:800;line-height:1.45;margin-bottom:22px}
+label.flabel{display:block;font-family:'Fredoka',sans-serif;font-size:15px;margin:14px 0 7px;color:var(--ink)}
+textarea,input.ans{width:100%;border:2.5px solid #e2e8f8;border-radius:16px;padding:13px 15px;font-family:'Nunito',sans-serif;font-size:17px;font-weight:700;color:var(--ink);background:#fbfcff;resize:vertical}
+textarea:focus,input.ans:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 4px rgba(120,120,255,.15)}
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{font-family:'Fredoka',sans-serif;font-size:17px;border:0;cursor:pointer;border-radius:999px;padding:14px 24px;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.96)}
+.btn-main{background:var(--grad);color:#fff;box-shadow:0 12px 26px rgba(90,90,255,.35);flex:1;min-width:170px}
+.btn-nav{background:#fff;color:var(--ink);border:2.5px solid #e2e8f8;min-width:104px}
+.btn-nav:disabled{opacity:.35;cursor:default}
+.btn-done{background:linear-gradient(92deg,#1faa55,#2fbf71);color:#fff;box-shadow:0 12px 26px rgba(47,191,113,.35)}
+.cheer{text-align:center;font-family:'Fredoka',sans-serif;font-size:18px;color:var(--a);min-height:26px;margin-top:16px}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.dots button{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;background:rgba(255,255,255,.8);font-family:'Fredoka',sans-serif;font-size:14px;color:var(--muted);cursor:pointer;box-shadow:0 5px 14px rgba(28,36,64,.10);transition:all .15s}
+.dots button.current{background:var(--grad);color:#fff;transform:scale(1.18)}
+.dots button.done{background:#d9f7e6;color:#128a43;border-color:#a9ecc6}
+.dots button.done.current{background:linear-gradient(92deg,#1faa55,#2fbf71);color:#fff}
+.slide-in{animation:slideIn .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(46px) scale(.985)}to{opacity:1;transform:none}}
+.slide-in-l{animation:slideInL .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideInL{from{opacity:0;transform:translateX(-46px) scale(.985)}to{opacity:1;transform:none}}
+.confetti{position:fixed;top:-14px;z-index:60;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+.burst{position:fixed;z-index:61;pointer-events:none;font-size:26px;animation:burst 1s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(120deg)}}
+.finish{text-align:center;padding:26px 10px}
+.finish .big{font-size:74px;animation:bob 2.2s ease-in-out infinite}
+.finish h2{font-family:'Fredoka',sans-serif;font-size:32px;margin:12px 0 8px}
+.finish p{color:var(--muted);font-weight:700;font-size:17px}
+.reset{display:block;margin:26px auto 0;background:none;border:0;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800;font-size:13.5px;cursor:pointer;text-decoration:underline}
+@media(max-width:560px){h1{font-size:29px}.question{font-size:20px}.card{padding:24px 20px}.btn-nav{min-width:88px;padding:13px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar">🚀</div>
+    <h1><span class="grad">Miyaz's</span> Maths Quest</h1>
+    <div class="level">Primary 3 Mathematics</div>
+  </header>
+  <div class="stars-bar">
+    <div class="count">⭐ <span id="starCount">0</span>/<span id="starTotal">0</span></div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <div class="count" id="pct">0%</div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div class="card" id="card"></div>
+  <div class="cheer" id="cheer"></div>
+  <div class="dots" id="dots"></div>
+  <button class="reset" onclick="resetAll()">Start over (clear my answers)</button>
+</div>
+<script>
+var DATA = {"sections": [{"title": "Multiplication Word Problems", "icon": "✖️", "instruction": "Read each question carefully. Show your working and write your answer in a complete sentence.", "questions": ["There are 6 baskets of apples. Each basket contains 8 apples. How many apples are there altogether?", "A teacher bought 7 packets of pencils. Each packet contains 12 pencils. How many pencils did the teacher buy altogether?", "A box contains 24 chocolates. How many chocolates are there in 8 such boxes?", "A school has 9 classrooms. There are 35 pupils in each classroom. How many pupils are there altogether?", "Ali saves $15 every week. How much money will he save in 8 weeks?", "A baker makes 125 cupcakes every day. How many cupcakes will he make in 6 days?", "There are 48 passengers on a bus. How many passengers are there on 7 such buses?", "Sarah has 36 stickers. Her brother has 4 times as many stickers as Sarah. How many stickers does her brother have?", "A farmer has 8 baskets of oranges. Each basket contains 45 oranges. He sells 120 oranges. How many oranges does he have left?", "Ben has 125 marbles. John has 3 times as many marbles as Ben. How many marbles do they have altogether?"]}, {"title": "Division — Basic", "icon": "➗", "instruction": "Show your working and write your answer in a complete sentence.", "questions": ["Mary has 48 sweets. She shares them equally among 6 friends. How many sweets does each friend receive?", "A teacher has 72 pencils. She puts 8 pencils into each box. How many boxes does she need?", "A farmer has 96 eggs. He packs them equally into 8 baskets. How many eggs are in each basket?", "Ahmad saves $135 over 5 weeks. He saves the same amount each week. How much does he save each week?", "A bakery made 248 cupcakes. The cupcakes were packed equally into 4 boxes. How many cupcakes were in each box?"]}, {"title": "Division with Remainders", "icon": "🍰", "instruction": "Show your working and write your answer in a complete sentence.", "questions": ["Sarah has 53 stickers. She shares them equally among 6 children. How many stickers does each child receive? How many stickers are left?", "A florist has 95 roses. She uses 8 roses to make each bouquet. How many complete bouquets can she make? How many roses are left?", "There are 157 pupils going on a school trip. Each van can carry 9 pupils. What is the minimum number of vans needed?"]}, {"title": "Challenging Questions", "icon": "🏆", "instruction": "Think carefully! Show your working step by step.", "questions": ["A shopkeeper had 360 oranges. He sold 72 oranges and packed the remaining oranges equally into 8 baskets. How many oranges were in each basket?", "John has $240. He has 4 times as much money as Peter. How much money do John and Peter have altogether?"]}]};
+var KEY = 'maths-quest-Miyaz';
+var state = {sec:0, q:0, done:{}, work:{}, ans:{}};
+try{ var saved = JSON.parse(localStorage.getItem(KEY)); if(saved) state = Object.assign(state, saved); }catch(e){}
+var CHEERS = ["Great job, Miyaz! 🎉","You did it! Keep going! 💪","Super work! ⭐","Brilliant! One more! 🚀","Maths star! 🌟","Awesome effort! 🎈"];
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function totalQ(){ return DATA.sections.reduce(function(n,s){return n+s.questions.length;},0); }
+function doneCount(){ return Object.keys(state.done).filter(function(k){return state.done[k];}).length; }
+function qid(){ return state.sec + '-' + state.q; }
+
+function renderPills(){
+  $('pills').innerHTML = DATA.sections.map(function(s,i){
+    var done = s.questions.filter(function(_,qi){ return state.done[i+'-'+qi]; }).length;
+    return '<button class="'+(i===state.sec?'active':'')+'" onclick="goSection('+i+')">'+s.icon+' '+s.title+' <span class="mini">'+done+'/'+s.questions.length+'</span></button>';
+  }).join('');
+}
+function renderDots(){
+  var s = DATA.sections[state.sec];
+  $('dots').innerHTML = s.questions.map(function(_,i){
+    var cls = (i===state.q?'current ':'') + (state.done[state.sec+'-'+i]?'done':'');
+    return '<button class="'+cls+'" onclick="goQ('+i+')">'+(state.done[state.sec+'-'+i]?'✓':(i+1))+'</button>';
+  }).join('');
+}
+function renderProgress(){
+  var t = totalQ(), d = doneCount();
+  $('starCount').textContent = d; $('starTotal').textContent = t;
+  $('progressFill').style.width = (t? Math.round(d/t*100):0) + '%';
+  $('pct').textContent = (t? Math.round(d/t*100):0) + '%';
+}
+function render(dir){
+  renderPills(); renderDots(); renderProgress();
+  var s = DATA.sections[state.sec];
+  var allDone = doneCount() === totalQ();
+  if(allDone && state.q === s.questions.length){
+    $('card').innerHTML = '<div class="finish"><div class="big">🏆</div><h2>Quest Complete!</h2><p>Amazing work, Miyaz! You finished all '+totalQ()+' questions. Show this to Mummy and Daddy! 🎉</p></div>';
+    return;
+  }
+  if(state.q >= s.questions.length) state.q = s.questions.length - 1;
+  var id = qid(), isDone = !!state.done[id];
+  var isLast = state.sec === DATA.sections.length-1 && state.q === s.questions.length-1;
+  $('card').className = 'card ' + (dir==='l' ? 'slide-in-l' : 'slide-in');
+  $('card').innerHTML =
+    '<div class="qmeta"><span class="qnum">'+s.icon+' '+s.title+' · Question '+(state.q+1)+' of '+s.questions.length+'</span>'
+    + (isDone ? '<span class="qdone">⭐ Completed</span>' : '') + '</div>'
+    + '<div class="instruction">'+s.instruction+'</div>'
+    + '<div class="question">'+s.questions[state.q]+'</div>'
+    + '<label class="flabel">✏️ My working</label>'
+    + '<textarea id="work" rows="4" placeholder="Write your working here...">'+(state.work[id]||'')+'</textarea>'
+    + '<label class="flabel">💬 My answer in a complete sentence</label>'
+    + '<input class="ans" id="ans" placeholder="e.g. There are ... altogether." value="'+(state.ans[id]||'').replace(/"/g,'&quot;')+'">'
+    + '<div class="actions">'
+    + '<button class="btn btn-nav" onclick="prev()" '+(state.sec===0&&state.q===0?'disabled':'')+'>⬅ Back</button>'
+    + (isDone
+        ? '<button class="btn btn-main" onclick="next()">'+(isLast?'Finish 🏁':'Next Question ➡')+'</button>'
+        : '<button class="btn btn-done btn-main" onclick="markDone(this)">⭐ I\'m Done!</button>')
+    + '</div>';
+  $('work').addEventListener('input', function(){ state.work[qid()] = this.value; save(); });
+  $('ans').addEventListener('input', function(){ state.ans[qid()] = this.value; save(); });
+}
+function goSection(i){ state.sec = i; state.q = 0; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function goQ(i){ var dir = i < state.q ? 'l' : 'r'; state.q = i; save(); render(dir); }
+function prev(){
+  if(state.q > 0) state.q--;
+  else if(state.sec > 0){ state.sec--; state.q = DATA.sections[state.sec].questions.length - 1; }
+  save(); render('l');
+}
+function next(){
+  var s = DATA.sections[state.sec];
+  if(state.q < s.questions.length - 1) state.q++;
+  else if(state.sec < DATA.sections.length - 1){ state.sec++; state.q = 0; }
+  else state.q = s.questions.length;
+  save(); render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function markDone(btn){
+  state.done[qid()] = true; save();
+  $('cheer').textContent = CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  burst(btn);
+  if(doneCount() === totalQ()) confetti();
+  setTimeout(function(){ next(); }, 650);
+  renderProgress(); renderPills(); renderDots();
+}
+function burst(el){
+  var r = el.getBoundingClientRect();
+  for(var i=0;i<14;i++){
+    var s = document.createElement('div');
+    s.className = 'burst'; s.textContent = ['⭐','✨','🎉','💫'][i%4];
+    s.style.left = (r.left + r.width/2) + 'px';
+    s.style.top = (r.top + r.height/2) + 'px';
+    s.style.setProperty('--dx', (Math.random()*260-130)+'px');
+    s.style.setProperty('--dy', (Math.random()*-190-30)+'px');
+    document.body.appendChild(s);
+    (function(n){ setTimeout(function(){ n.remove(); }, 1050); })(s);
+  }
+}
+function confetti(){
+  var colors = ['#1e7bf0','#6d4aff','#ff7ab8','#2fbf71','#ffc93c','#22c3ee'];
+  for(var i=0;i<130;i++){
+    var c = document.createElement('div');
+    c.className = 'confetti';
+    var size = 7 + Math.random()*8;
+    c.style.width = size+'px'; c.style.height = (size*0.5)+'px';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[i%colors.length];
+    c.style.animationDuration = (2.2 + Math.random()*2.2) + 's';
+    c.style.animationDelay = (Math.random()*0.7) + 's';
+    document.body.appendChild(c);
+    (function(n){ setTimeout(function(){ n.remove(); }, 5200); })(c);
+  }
+}
+function resetAll(){
+  if(confirm('Clear all answers and stars and start over?')){
+    state = {sec:0,q:0,done:{},work:{},ans:{}}; save();
+    $('cheer').textContent = ''; render();
+  }
+}
+render();
+</script>
+</body>
+</html>
