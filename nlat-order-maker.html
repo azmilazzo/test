@@ -603,6 +603,48 @@
           ]
         },
         {
+          id: "sambal-full",
+          name: "Sambal (Full Template)",
+          sub: "Sauces & sambal — full list",
+          style: "colon",
+          showAll: true,
+          header: function (d, o) {
+            return [
+              o.brand + " (" + o.areaTag + ")",
+              o.street + ", " + o.unitBuilding,
+              o.cityPostcode + ".",
+              "",
+              "Date: " + d.dmy,
+              "Day: " + d.dayLong,
+              ""
+            ];
+          },
+          footer: function () {
+            return ["", "Delivery schedule: Tues, Thurs & Sat.", " \u0336 \u0336 \u0336 \u0336 \u0336 \u0336"];
+          },
+          line: function (item, qty) {
+            return item.name + " : " + qty;
+          },
+          items: [
+            { name: "Nasi Lemak Sambal (2KG)", unit: "" },
+            { name: "Taliwang Sauce (2KG)", unit: "" },
+            { name: "Crispy Ikan Bilis (2.5KG)", unit: "" },
+            { name: "Crispy Peanuts (4KG)", unit: "" },
+            { name: "Ayam Goreng (2KG)", unit: "" },
+            { name: "Sambal Kecap (1KG)", unit: "" },
+            { name: "Cabe Ijo (1KG)", unit: "" },
+            { name: "Balado (1KG)", unit: "" },
+            { name: "Curry Sauce (1KG)", unit: "" },
+            { name: "NLAT Ayam Berempah(5pcs)", unit: "" },
+            { name: "Flour Mixture for chicken wings (1ctn/8pkts)", unit: "" },
+            { name: "Sambal Bottle Nasi Lemak", unit: "" },
+            { name: "Sambal Bottle Taliwang", unit: "" },
+            { name: "Sambal Bottle Cabe Ijo", unit: "" },
+            { name: "Sambal Bottle Balado", unit: "" },
+            { name: "Nasi Lemak Sambal (20gr x 250 Pkts)", unit: "" }
+          ]
+        },
+        {
           id: "rice",
           name: "Rice",
           sub: "Rice, oil & cleaning",
@@ -1021,8 +1063,15 @@
         var s = supplier();
         var d = dateInfo();
         var lines = s.header(d, outlet()).slice();
-        var filled = filledItems();
-        filled.forEach(function (f, i) { lines.push(s.line(f.item, f.qty, i)); });
+        if (s.showAll) {
+          var q = state.quantities[s.id];
+          s.items.forEach(function (item, idx) {
+            lines.push(s.line(getEffectiveItem(s.id, item, idx), (q[idx] || "").trim(), idx));
+          });
+        } else {
+          var filled = filledItems();
+          filled.forEach(function (f, i) { lines.push(s.line(f.item, f.qty, i)); });
+        }
         if (s.footer) {
           var foot = s.footer(d);
           for (var j = 0; j < foot.length; j++) lines.push(foot[j]);
