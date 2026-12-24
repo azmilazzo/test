@@ -372,6 +372,7 @@ export function AttendanceTab() {
         {history.length === 0 ? (
           <div className="empty">No records</div>
         ) : (
+          <div className="table-scroll">
           <table>
             <thead>
               <tr>
@@ -418,6 +419,7 @@ export function AttendanceTab() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

@@ -224,6 +224,8 @@
 .ops .btn-g { background: var(--bd); color: var(--t); }
 .ops button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
 .ops table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ops .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ops .table-scroll table { min-width: 720px; }
 .ops th, .ops td { text-align: left; padding: 10px; border-bottom: 1px solid var(--bd); }
 .ops th { color: var(--m); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
 .ops tr:hover td { background: var(--p2); }
