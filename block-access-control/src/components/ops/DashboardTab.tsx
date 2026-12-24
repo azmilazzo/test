@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRefreshMins } from "@/hooks/useRefreshInterval";
 import { toast } from "sonner";
 import {
   checkInBlock,
   checkOutBlock,
+  deleteRosterEntry,
   fetchBlocksWithRequests,
   fetchLogs,
   fetchRoster,
@@ -209,6 +210,8 @@ export function StaffLocationTab() {
 
 export function AttendanceDashboardTab() {
   useAutoRefresh();
+  const qc = useQueryClient();
+  const [editMode, setEditMode] = useState(false);
   const { data: roster = [] } = useQuery({
     queryKey: ["roster"],
     queryFn: fetchRoster,
@@ -217,6 +220,34 @@ export function AttendanceDashboardTab() {
     queryKey: ["teamMembers"],
     queryFn: fetchTeamMembers,
   });
+
+  const deleteEntry = useMutation({
+    mutationFn: (entry: RosterEntry) => deleteRosterEntry(entry),
+    onSuccess: (_d, entry) => {
+      toast.success(`Deleted ${entry.member_name}'s record`);
+      qc.invalidateQueries({ queryKey: ["roster"] });
+      qc.invalidateQueries({ queryKey: ["logs", 10] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const handleDelete = (entry: RosterEntry) => {
+    const statusLabel =
+      entry.status === "present"
+        ? "Present"
+        : entry.status === "mc"
+          ? "MC"
+          : entry.status === "leave"
+            ? "On Leave"
+            : "Others";
+    if (
+      confirm(
+        `Delete ${entry.member_name}'s record for today? (${entry.shift} shift / ${entry.team}, status: ${statusLabel}) This cannot be undone.`,
+      )
+    ) {
+      deleteEntry.mutate(entry);
+    }
+  };
 
   const photoMap = useMemo(() => {
     const m: Record<string, string | null> = {};
@@ -290,23 +321,44 @@ export function AttendanceDashboardTab() {
       <div className="grid grid-2">
 
         <div className="card">
-          <h2>👥 Today's Attendance</h2>
-          <NameGroup title="☀️ Day Shift" names={dayShift.map((r) => r.member_name)} cls="b-present" photos={photoMap} />
-          <NameGroup title="🌙 Night Shift" names={nightShift.map((r) => r.member_name)} cls="b-present" photos={photoMap} />
-          <NameGroup title="🏢 Office Hours" names={officeHrs.map((r) => r.member_name)} cls="b-present" photos={photoMap} />
-          <NameGroup title="MC" names={mc.map((r) => r.member_name)} cls="b-mc" photos={photoMap} />
-          <NameGroup title="On Leave" names={leave.map((r) => r.member_name)} cls="b-leave" photos={photoMap} />
-          <RemarksGroup entries={others} photos={photoMap} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h2>👥 Today's Attendance</h2>
+            <button
+              className={editMode ? "btn-ok" : "btn-g"}
+              onClick={() => setEditMode((v) => !v)}
+            >
+              {editMode ? "✔️ Done" : "✏️ Edit"}
+            </button>
+          </div>
+          {editMode && (
+            <div style={{ color: "var(--m)", fontSize: 13, marginBottom: 12 }}>
+              Tap the ✕ on a name to delete that person's record for today.
+            </div>
+          )}
+          <EntryGroup title="☀️ Day Shift" entries={dayShift} cls="b-present" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+          <EntryGroup title="🌙 Night Shift" entries={nightShift} cls="b-present" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+          <EntryGroup title="🏢 Office Hours" entries={officeHrs} cls="b-present" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+          <EntryGroup title="MC" entries={mc} cls="b-mc" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+          <EntryGroup title="On Leave" entries={leave} cls="b-leave" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+          <RemarksGroup entries={others} photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
         </div>
         <div className="card">
-          <h2>⏰ Today's Overtime</h2>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h2>⏰ Today's Overtime</h2>
+            <button
+              className={editMode ? "btn-ok" : "btn-g"}
+              onClick={() => setEditMode((v) => !v)}
+            >
+              {editMode ? "✔️ Done" : "✏️ Edit"}
+            </button>
+          </div>
           {ot.length === 0 ? (
             <div className="empty">No overtime today</div>
           ) : (
             <>
-              <NameGroup title="☀️ OT — Day Shift" names={otDay.map((r) => r.member_name)} cls="b-ot" photos={photoMap} />
-              <NameGroup title="🌙 OT — Night Shift" names={otNight.map((r) => r.member_name)} cls="b-ot" photos={photoMap} />
-              <NameGroup title="🏢 OT — Office Hours" names={otOffice.map((r) => r.member_name)} cls="b-ot" photos={photoMap} />
+              <EntryGroup title="☀️ OT — Day Shift" entries={otDay} cls="b-ot" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+              <EntryGroup title="🌙 OT — Night Shift" entries={otNight} cls="b-ot" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
+              <EntryGroup title="🏢 OT — Office Hours" entries={otOffice} cls="b-ot" photos={photoMap} editMode={editMode} onLongPress={() => setEditMode(true)} onDelete={handleDelete} busy={deleteEntry.isPending} />
             </>
           )}
         </div>
@@ -326,13 +378,147 @@ export function AttendanceDashboardTab() {
   );
 }
 
+// Long-press (hold ~0.5s without moving) to enter dashboard edit mode,
+// like holding an icon on a phone home screen. Movement cancels it so
+// scrolling never triggers edit mode.
+function useLongPress(onLongPress: () => void, enabled: boolean) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    start.current = null;
+  };
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (!enabled) return;
+      start.current = { x: e.clientX, y: e.clientY };
+      timer.current = setTimeout(() => {
+        clear();
+        onLongPress();
+      }, 500);
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      if (!start.current) return;
+      if (
+        Math.abs(e.clientX - start.current.x) > 10 ||
+        Math.abs(e.clientY - start.current.y) > 10
+      ) {
+        clear();
+      }
+    },
+    onPointerUp: clear,
+    onPointerLeave: clear,
+    onPointerCancel: clear,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+}
+
+function EntryBadge({
+  entry,
+  cls,
+  photo,
+  editMode,
+  onLongPress,
+  onDelete,
+  busy,
+}: {
+  entry: RosterEntry;
+  cls: string;
+  photo: string | null | undefined;
+  editMode: boolean;
+  onLongPress: () => void;
+  onDelete: (entry: RosterEntry) => void;
+  busy: boolean;
+}) {
+  const longPress = useLongPress(onLongPress, !editMode);
+  return (
+    <span
+      className={`badge badge-avatar ${cls} name-badge${editMode ? " wiggle" : ""}`}
+      {...longPress}
+    >
+      <Avatar name={entry.member_name} photo={photo ?? null} size={22} />
+      {entry.member_name}
+      {editMode && (
+        <button
+          type="button"
+          className="x-badge"
+          aria-label={`Delete ${entry.member_name}'s record`}
+          disabled={busy}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(entry);
+          }}
+        >
+          ✕
+        </button>
+      )}
+    </span>
+  );
+}
+
+function EntryGroup({
+  title,
+  entries,
+  cls,
+  photos,
+  editMode,
+  onLongPress,
+  onDelete,
+  busy,
+}: {
+  title: string;
+  entries: RosterEntry[];
+  cls: string;
+  photos: Record<string, string | null>;
+  editMode: boolean;
+  onLongPress: () => void;
+  onDelete: (entry: RosterEntry) => void;
+  busy: boolean;
+}) {
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <label style={{ marginTop: 0 }}>
+        {title} ({entries.length})
+      </label>
+      {entries.length === 0 ? (
+        <span style={{ color: "var(--m)", fontSize: 13 }}>—</span>
+      ) : (
+        <div className={`names-list${editMode ? " editing" : ""}`}>
+          {entries.map((entry) => (
+            <EntryBadge
+              key={entry.id}
+              entry={entry}
+              cls={cls}
+              photo={photos[entry.member_name]}
+              editMode={editMode}
+              onLongPress={onLongPress}
+              onDelete={onDelete}
+              busy={busy}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RemarksGroup({
   entries,
   photos,
+  editMode,
+  onLongPress,
+  onDelete,
+  busy,
 }: {
   entries: RosterEntry[];
   photos: Record<string, string | null>;
+  editMode: boolean;
+  onLongPress: () => void;
+  onDelete: (entry: RosterEntry) => void;
+  busy: boolean;
 }) {
+  const longPress = useLongPress(onLongPress, !editMode);
   return (
     <div style={{ marginBottom: 14 }}>
       <label style={{ marginTop: 0 }}>Others ({entries.length})</label>
@@ -341,12 +527,30 @@ function RemarksGroup({
       ) : (
         <div className="remarks-list">
           {entries.map((entry) => (
-            <div key={entry.id} className="remark-item">
+            <div
+              key={entry.id}
+              className={`remark-item name-badge${editMode ? " wiggle" : ""}`}
+              {...longPress}
+            >
               <Avatar name={entry.member_name} photo={photos[entry.member_name]} size={28} />
               <div>
                 <strong>{entry.member_name}</strong>
                 <span>{entry.remarks ?? "—"}</span>
               </div>
+              {editMode && (
+                <button
+                  type="button"
+                  className="x-badge"
+                  aria-label={`Delete ${entry.member_name}'s record`}
+                  disabled={busy}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(entry);
+                  }}
+                >
+                  ✕
+                </button>
+              )}
             </div>
           ))}
         </div>

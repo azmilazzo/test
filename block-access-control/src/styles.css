@@ -257,6 +257,13 @@
 .ops .block-row .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ops .add-block-btn { width: 100%; padding: 12px; background: var(--p2); color: var(--pr); border: 1px dashed var(--pr); border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 14px; }
 .ops .names-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ops .names-list.editing { gap: 10px; padding-top: 6px; }
+.ops .name-badge { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@keyframes opswiggle { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+.ops .wiggle { animation: opswiggle .16s ease-in-out infinite alternate; }
+.ops .names-list .wiggle:nth-child(2n) { animation-delay: .05s; }
+.ops .names-list .wiggle:nth-child(3n) { animation-delay: .1s; }
+.ops .x-badge { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--da); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .ops .name-chip { background: var(--bg); border: 1px solid var(--bd); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
 .ops .roster-member { background: var(--bg); border: 1px solid var(--bd); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
 .ops .roster-member.border-present { border-left: 4px solid var(--ok); }
