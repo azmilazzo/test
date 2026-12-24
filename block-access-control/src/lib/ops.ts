@@ -201,6 +201,18 @@ export async function clearRoster() {
   if (error) throw error;
 }
 
+export async function deleteRosterEntry(entry: RosterEntry) {
+  const { error } = await supabase
+    .from("roster_entries")
+    .delete()
+    .eq("id", entry.id);
+  if (error) throw error;
+  await logAction({
+    action: "Roster entry deleted",
+    detail: `${ddmmyyyy(entry.date)} ${entry.shift} / ${entry.team} — ${entry.member_name} (${entry.status})`,
+  });
+}
+
 /* ---------- app settings ---------- */
 
 export async function fetchSetting(key: string): Promise<string | null> {

@@ -4,10 +4,12 @@ import { toast } from "sonner";
 import {
   clearRoster,
   ddmmyyyy,
+  deleteRosterEntry,
   fetchRoster,
   fetchTeamMembers,
   submitRoster,
   todaySGT,
+  type RosterEntry,
   type RosterStatus,
   type RosterLocation,
 } from "@/lib/ops";
@@ -126,6 +128,16 @@ export function AttendanceTab() {
     onSuccess: () => {
       toast.success("Attendance history cleared");
       qc.invalidateQueries({ queryKey: ["roster"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteEntry = useMutation({
+    mutationFn: (entry: RosterEntry) => deleteRosterEntry(entry),
+    onSuccess: (_data, entry) => {
+      toast.success(`Deleted ${entry.member_name}'s record`);
+      qc.invalidateQueries({ queryKey: ["roster"] });
+      qc.invalidateQueries({ queryKey: ["logs", 10] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -371,6 +383,7 @@ export function AttendanceTab() {
                 <th>Location</th>
                 <th>OT</th>
                 <th>Remarks</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -384,6 +397,23 @@ export function AttendanceTab() {
                   <td>{r.status === "present" ? r.location ?? "On-Site" : "—"}</td>
                   <td>{r.is_ot ? "⏰ OT" : "—"}</td>
                   <td>{r.status === "others" ? r.remarks ?? "—" : "—"}</td>
+                  <td>
+                    <button
+                      className="btn-da"
+                      disabled={deleteEntry.isPending}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            `Delete ${r.member_name}'s record for ${ddmmyyyy(r.date)} (${r.shift} / ${r.team})? This cannot be undone.`,
+                          )
+                        ) {
+                          deleteEntry.mutate(r);
+                        }
+                      }}
+                    >
+                      🗑️ Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
