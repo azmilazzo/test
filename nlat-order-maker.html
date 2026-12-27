@@ -463,17 +463,18 @@
           name: "Chicken",
           sub: "Meat & dry goods",
           style: "numbered",
+          showAll: true,
           header: function (d, o) {
             return [
               "*NEW ORDER*", "",
               o.brand + " (" + o.areaTag + ")",
-              o.companyShort,
               o.street + ", " + o.unitBuilding,
               o.cityPostcode + ".",
               o.invoiceEmail, "", "Date: " + d.dmy, "Day: " + d.dayLong, "", "*ITEMS*"
             ];
           },
           line: function (item, qty, idx) {
+            if (!qty) return (idx + 1) + ". " + item.name + " =";
             return (idx + 1) + ". " + item.name + " = " + qty + (item.unit ? " " + item.unit : "");
           },
           items: [
@@ -482,7 +483,7 @@
             { name: "Perdix Hotdog (CTN)", unit: "Ctn" },
             { name: "Ikan Selar (8/10) CTN", unit: "Ctn" },
             { name: "Banana Leaves (G)", unit: "" },
-            { name: "Cucumber (KG)", unit: "kg" },
+            { name: "Cucumber (kg)", unit: "kg" },
             { name: "Salt (5x2KG)", unit: "" },
             { name: "Sugar (5KG BAG)", unit: "" },
             { name: "Corn Flour (20PKT)", unit: "" },
@@ -503,7 +504,8 @@
             { name: "Minced Garlic (kg)", unit: "kg" },
             { name: "Red Onion", unit: "kg" },
             { name: "Frozen Chix Skin (kg)", unit: "kg" },
-            { name: "Frozen Chix Fillet (kg)", unit: "kg" }
+            { name: "Frozen Chix Fillet (kg)", unit: "kg" },
+            { name: "Fish Fillet", unit: "" }
           ]
         },
         {
@@ -786,12 +788,11 @@
           name: "Indomie",
           sub: "Indomie & drinks",
           style: "equals",
+          showAll: true,
           header: function (d, o) {
             return [
-              "*NEW ORDER*",
-              "OUTLET : " + o.shortName,
+              "*NEW ORDER*", "",
               o.brand + " (" + o.areaTag + ")",
-              o.companyUpper,
               o.street + ", " + o.unitBuilding,
               o.cityPostcode + ".",
               o.invoiceEmail,
@@ -802,14 +803,13 @@
             ];
           },
           line: function (item, qty) {
-            return item.name + " = " + qty + (item.unit ? " " + item.unit : "");
+            return item.name + " : " + qty;
           },
           items: [
-            { name: "TEH BOTOL", unit: "ctn" },
-            { name: "INDO MIE", unit: "ctn" },
-            { name: "BEGEDEL", unit: "" },
-            { name: "SAHIR FISH FILLET", unit: "ctn" },
-            { name: "Mineral Water", unit: "ctn" }
+            { name: "Indomie", unit: "" },
+            { name: "Begedel", unit: "" },
+            { name: "Mineral Water", unit: "" },
+            { name: "Sahir Fish Fillet", unit: "" }
           ]
         },
         {
@@ -845,7 +845,7 @@
           header: function (d, o) {
             return [
               "*NEW ORDER *", "",
-              "OUTLET : " + o.nameUpper,
+              o.brand + " (" + o.areaTag + ")",
               o.street + ", " + o.unitBuilding,
               o.cityPostcode + ".",
               "",
@@ -855,7 +855,7 @@
             ];
           },
           footer: function () {
-            return ["", "Delivery schedule . *Tues, thur, Sat*"];
+            return ["", "Delivery schedule: Tuesday, Thursday & Saturday."];
           },
           line: function (item, qty) {
             return item.name + " - " + qty + (item.unit ? " " + item.unit : "");
