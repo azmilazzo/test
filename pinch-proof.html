@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pinch Proof — Stage 1</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0b1020;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:#fff; }
+  #stage { position:fixed; inset:0; overflow:hidden; }
+  #cam { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0b1020; }
+  #overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #cursor { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;
+    border:3px solid rgba(255,255,255,.95); box-shadow:0 0 0 2px rgba(0,0,0,.35), 0 4px 18px rgba(0,0,0,.4);
+    pointer-events:none; display:none; z-index:5; transition: background .12s, transform .12s; }
+  #cursor.pinched { background:rgba(52,211,153,.85); transform:scale(.72); }
+  #pinchBtn { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    min-width:190px; min-height:92px; padding:18px 28px; border-radius:28px; z-index:4;
+    background:linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.10));
+    border:1.5px solid rgba(255,255,255,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6);
+    text-align:center; cursor:pointer; user-select:none; touch-action:none; }
+  #pinchBtn .label { font-size:30px; font-weight:800; letter-spacing:.2px; text-shadow:0 2px 10px rgba(0,0,0,.35); }
+  #pinchBtn .sub { font-size:14px; opacity:.92; margin-top:4px; }
+  #pinchBtn.pulse { animation:pulse .45s ease; }
+  #pinchBtn.grabbed { border-color:#34d399; box-shadow:0 18px 50px rgba(0,0,0,.45), 0 0 0 4px rgba(52,211,153,.45); }
+  @keyframes pulse { 0%{scale:1} 35%{scale:1.13} 100%{scale:1} }
+  #hud { position:absolute; left:12px; top:calc(12px + env(safe-area-inset-top)); z-index:6;
+    background:rgba(8,12,28,.62); border:1px solid rgba(255,255,255,.22); border-radius:16px;
+    padding:10px 14px; font-size:14px; line-height:1.55; backdrop-filter:blur(10px); min-width:178px; }
+  #hud b { font-variant-numeric:tabular-nums; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#f87171; margin-right:6px; vertical-align:-1px; }
+  .dot.ok { background:#34d399; }
+  #panel { position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+    padding:20px; background:radial-gradient(120% 120% at 50% 0%, #24306e 0%, #0b1020 62%); }
+  #card { max-width:430px; width:100%; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.25);
+    border-radius:26px; padding:28px 24px; backdrop-filter:blur(16px); box-shadow:0 24px 70px rgba(0,0,0,.5); }
+  #card h1 { margin:0 0 6px; font-size:32px; letter-spacing:-.4px; }
+  #card p { margin:10px 0; font-size:16px; line-height:1.55; opacity:.95; }
+  #card ol { margin:12px 0 4px; padding-left:22px; font-size:16px; line-height:1.65; }
+  #startBtn { width:100%; min-height:60px; margin-top:18px; border:0; border-radius:18px; font-size:19px; font-weight:800;
+    color:#06281c; background:linear-gradient(145deg,#6ee7b7,#34d399); cursor:pointer; box-shadow:0 12px 32px rgba(52,211,153,.35); }
+  #startBtn:disabled { opacity:.55; }
+  #msg { display:none; margin-top:14px; padding:12px 14px; border-radius:14px; font-size:15px; line-height:1.5;
+    background:rgba(248,113,113,.16); border:1px solid rgba(248,113,113,.55); }
+  .privacy { font-size:13.5px !important; opacity:.8 !important; }
+  #touchNote { position:absolute; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:6;
+    text-align:center; font-size:14px; text-shadow:0 1px 8px rgba(0,0,0,.8); padding:0 16px; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+  <div id="cursor"></div>
+
+  <div id="pinchBtn" role="button" aria-label="Pinch me button">
+    <div class="label">🤏 Pinch me</div>
+    <div class="sub">clicks: <b id="count">0</b></div>
+  </div>
+
+  <div id="hud">
+    <div><span class="dot" id="trackDot"></span><span id="trackTxt">Camera off</span></div>
+    <div>Pinch distance: <b id="distTxt">—</b></div>
+    <div>Pinch state: <b id="stateTxt">open</b></div>
+    <div>FPS: <b id="fpsTxt">—</b></div>
+  </div>
+
+  <div id="touchNote">Touch fallback: tap or drag the button.</div>
+
+  <div id="panel">
+    <div id="card">
+      <h1>🤏 Pinch Proof</h1>
+      <p><b>Stage 1:</b> can your phone see a pinch reliably? No Cardboard yet.</p>
+      <ol>
+        <li>Tap Start and allow the camera.</li>
+        <li>Hold one hand in view, good light, arm's length away.</li>
+        <li>Point at the button, pinch thumb + index to click.</li>
+        <li>Pinch and move to drag it. Release to drop.</li>
+      </ol>
+      <button id="startBtn">Start camera</button>
+      <div id="msg" role="alert"></div>
+      <p class="privacy">🔒 Privacy: video is processed on your phone only. Nothing is uploaded or recorded.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<script>
+(function () {
+  "use strict";
+  var video = document.getElementById("cam");
+  var canvas = document.getElementById("overlay");
+  var ctx = canvas.getContext("2d");
+  var btn = document.getElementById("pinchBtn");
+  var countEl = document.getElementById("count");
+  var cursor = document.getElementById("cursor");
+  var panel = document.getElementById("panel");
+  var startBtn = document.getElementById("startBtn");
+  var msg = document.getElementById("msg");
+  var trackDot = document.getElementById("trackDot");
+  var trackTxt = document.getElementById("trackTxt");
+  var distTxt = document.getElementById("distTxt");
+  var stateTxt = document.getElementById("stateTxt");
+  var fpsTxt = document.getElementById("fpsTxt");
+
+  var CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+  // Pinch thresholds (normalized landmark distance), hysteresis to avoid flicker.
+  var PINCH_ON = 0.045, PINCH_OFF = 0.065;
+  function pinchDistance(a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  // Pure state step, also unit-checked in Node.
+  function pinchStep(wasPinched, dist) {
+    if (!wasPinched && dist < PINCH_ON) return true;
+    if (wasPinched && dist > PINCH_OFF) return false;
+    return wasPinched;
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { pinchDistance: pinchDistance, pinchStep: pinchStep, PINCH_ON: PINCH_ON, PINCH_OFF: PINCH_OFF };
+  }
+
+  var clicks = 0, pinched = false, dragging = false, grabDX = 0, grabDY = 0;
+  var btnX = null, btnY = null; // centre px, null = CSS centre
+  var particles = [], lastResultAt = 0, fpsSmooth = 0, running = false, hands = null;
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (btnX !== null) placeBtn(btnX, btnY);
+  }
+  addEventListener("resize", resize); resize();
+
+  function placeBtn(cx, cy) {
+    var r = btn.getBoundingClientRect();
+    cx = Math.max(r.width / 2 + 6, Math.min(innerWidth - r.width / 2 - 6, cx));
+    cy = Math.max(r.height / 2 + 6, Math.min(innerHeight - r.height / 2 - 6, cy));
+    btnX = cx; btnY = cy;
+    btn.style.left = cx + "px"; btn.style.top = cy + "px";
+  }
+  function btnCentre() {
+    var r = btn.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r };
+  }
+  function overBtn(x, y) {
+    var r = btn.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+  function doClick(x, y) {
+    clicks++; countEl.textContent = clicks;
+    btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+    burst(x, y);
+    if (navigator.vibrate) navigator.vibrate(25);
+  }
+  function burst(x, y) {
+    var colors = ["#34d399", "#fbbf24", "#60a5fa", "#f472b6", "#ffffff"];
+    for (var i = 0; i < 42; i++) {
+      var a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 6;
+      particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3,
+        life: 1, c: colors[i % colors.length], r: 3 + Math.random() * 4 });
+    }
+  }
+  function drawParticles() {
+    particles = particles.filter(function (p) { return p.life > 0; });
+    particles.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= 0.022;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // Map normalized landmark -> screen px, accounting for object-fit: cover crop.
+  function toScreen(lm) {
+    var vw = video.videoWidth || innerWidth, vh = video.videoHeight || innerHeight;
+    var scale = Math.max(innerWidth / vw, innerHeight / vh);
+    var dw = vw * scale, dh = vh * scale;
+    return { x: (innerWidth - dw) / 2 + lm.x * dw, y: (innerHeight - dh) / 2 + lm.y * dh };
+  }
+
+  function onResults(results) {
+    var now = performance.now();
+    if (lastResultAt) {
+      var fps = 1000 / Math.max(now - lastResultAt, 1);
+      fpsSmooth = fpsSmooth ? fpsSmooth * 0.85 + fps * 0.15 : fps;
+      fpsTxt.textContent = Math.round(fpsSmooth);
+    }
+    lastResultAt = now;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    drawParticles();
+
+    var lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
+    if (!lm) {
+      trackDot.className = "dot"; trackTxt.textContent = "Hand lost — show your hand";
+      distTxt.textContent = "—"; cursor.style.display = "none";
+      if (pinched) { pinched = false; dragging = false; btn.classList.remove("grabbed"); }
+      stateTxt.textContent = "open";
+      return;
+    }
+    trackDot.className = "dot ok"; trackTxt.textContent = "Hand tracked";
+
+    // Skeleton
+    ctx.strokeStyle = "rgba(52,211,153,.9)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    CONNECTIONS.forEach(function (c) {
+      var a = toScreen(lm[c[0]]), b = toScreen(lm[c[1]]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    lm.forEach(function (p, i) {
+      var s = toScreen(p);
+      ctx.fillStyle = (i === 4 || i === 8) ? "#fbbf24" : "#ffffff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, (i === 4 || i === 8) ? 7 : 4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    var dist = pinchDistance(lm[4], lm[8]);
+    distTxt.textContent = dist.toFixed(3);
+    var mid = toScreen({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 });
+    cursor.style.display = "block";
+    cursor.style.left = mid.x + "px"; cursor.style.top = mid.y + "px";
+
+    var was = pinched;
+    pinched = pinchStep(pinched, dist);
+    stateTxt.textContent = pinched ? "PINCHED" : "open";
+    cursor.className = pinched ? "pinched" : "";
+
+    if (pinched && !was) {           // pinch start
+      if (overBtn(mid.x, mid.y)) {
+        var c = btnCentre();
+        grabDX = c.x - mid.x; grabDY = c.y - mid.y;
+        dragging = true; btn.classList.add("grabbed");
+        doClick(mid.x, mid.y);
+      }
+    } else if (pinched && dragging) { // drag
+      placeBtn(mid.x + grabDX, mid.y + grabDY);
+    } else if (!pinched && was) {     // release
+      dragging = false; btn.classList.remove("grabbed");
+    }
+  }
+
+  function showError(text) {
+    msg.style.display = "block"; msg.textContent = text;
+    startBtn.disabled = false; startBtn.textContent = "Try again";
+    panel.style.display = "flex";
+  }
+
+  function start() {
+    msg.style.display = "none";
+    startBtn.disabled = true; startBtn.textContent = "Starting…";
+    if (typeof Hands === "undefined") {
+      showError("Hand-tracking library failed to load. Check your internet connection and tap Try again. Touch fallback still works behind this panel — close it below.");
+      addCloseBtn();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showError("This browser does not support camera access. Try Chrome on Android. Touch fallback still works.");
+      addCloseBtn();
+      return;
+    }
+    var constraints = { video: { facingMode: { ideal: "environment" },
+      width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+    navigator.mediaDevices.getUserMedia(constraints)
+      .catch(function () { return navigator.mediaDevices.getUserMedia({ video: true, audio: false }); })
+      .then(function (stream) {
+        video.srcObject = stream;
+        return video.play();
+      })
+      .then(function () {
+        hands = new Hands({ locateFile: function (f) {
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + f;
+        }});
+        hands.setOptions({ maxNumHands: 1, modelComplexity: 1,
+          minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
+        hands.onResults(onResults);
+        panel.style.display = "none";
+        trackTxt.textContent = "Loading hand model…";
+        running = true;
+        (function loop() {
+          if (!running) return;
+          if (video.readyState >= 2) {
+            hands.send({ image: video }).catch(function () {}).then(function () {
+              requestAnimationFrame(loop);
+            });
+          } else requestAnimationFrame(loop);
+        })();
+      })
+      .catch(function (err) {
+        var name = err && err.name ? err.name : "";
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          showError("Camera permission was denied. Allow camera access in your browser settings, then tap Try again.");
+        } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+          showError("No camera was found on this device.");
+        } else {
+          showError("Camera could not start (" + (name || "unknown error") + "). Try Chrome on Android, good light, and tap Try again.");
+        }
+        addCloseBtn();
+      });
+  }
+  var closeAdded = false;
+  function addCloseBtn() {
+    if (closeAdded) return; closeAdded = true;
+    var b = document.createElement("button");
+    b.textContent = "Use touch fallback instead";
+    b.style.cssText = "width:100%;min-height:52px;margin-top:10px;border-radius:16px;border:1px solid rgba(255,255,255,.5);" +
+      "background:transparent;color:#fff;font-size:16px;font-weight:700;cursor:pointer";
+    b.onclick = function () { panel.style.display = "none"; trackTxt.textContent = "Touch mode (no camera)"; };
+    document.getElementById("card").appendChild(b);
+  }
+  startBtn.addEventListener("click", start);
+
+  // Touch / mouse fallback: tap = click, drag = move.
+  var touchDrag = null;
+  btn.addEventListener("pointerdown", function (e) {
+    var c = btnCentre();
+    touchDrag = { dx: c.x - e.clientX, dy: c.y - e.clientY, moved: false, x: e.clientX, y: e.clientY };
+    btn.setPointerCapture(e.pointerId);
+  });
+  btn.addEventListener("pointermove", function (e) {
+    if (!touchDrag) return;
+    if (Math.abs(e.clientX - touchDrag.x) + Math.abs(e.clientY - touchDrag.y) > 8) touchDrag.moved = true;
+    if (touchDrag.moved) placeBtn(e.clientX + touchDrag.dx, e.clientY + touchDrag.dy);
+  });
+  btn.addEventListener("pointerup", function (e) {
+    if (touchDrag && !touchDrag.moved) doClick(e.clientX, e.clientY);
+    touchDrag = null;
+  });
+})();
+</script>
+</body>
+</html>
