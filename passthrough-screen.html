@@ -31,8 +31,8 @@
   input[type=range]{width:100%;accent-color:#38bdf8;height:28px}
   #controls .row{margin-top:6px}
   #controls button{padding:10px 16px;font-size:14px}
-  #hud{position:fixed;left:10px;top:10px;z-index:8;padding:8px 12px;border-radius:12px;display:none;
-    background:rgba(0,0,0,.55);font-size:13px;line-height:1.5;color:#e0f2fe;pointer-events:none}
+  #hud{position:fixed;left:8px;top:8px;z-index:8;padding:6px 9px;border-radius:10px;display:none;max-width:42vw;
+    background:rgba(0,0,0,.55);font-size:11px;line-height:1.45;color:#e0f2fe;pointer-events:none}
   #err{color:#fecaca;display:none}
   .privacy{font-size:13px;color:#a5c4fc!important}
   @media (max-width:640px){#controls .sliders{grid-template-columns:1fr}}
@@ -63,7 +63,7 @@
 <div id="controls">
   <div class="sliders">
     <label>Screen size <b id="sizeVal">68%</b>
-      <input id="size" type="range" min="40" max="92" value="68"></label>
+      <input id="size" type="range" min="40" max="82" value="68"></label>
     <label>Room brightness <b id="brightVal">85%</b>
       <input id="bright" type="range" min="25" max="110" value="85"></label>
     <label>Gyro sensitivity <b id="gyroVal">10</b>
@@ -158,7 +158,7 @@ let lastTap=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
-  dragX=Math.max(-W*.35,Math.min(W*.35,dragX+dx));dragY=Math.max(-H*.35,Math.min(H*.35,dragY+dy));lastPX=e.clientX;lastPY=e.clientY;});
+  const eyeW=stereo?W/2:W;dragX=Math.max(-eyeW*.25,Math.min(eyeW*.25,dragX+dx));dragY=Math.max(-H*.25,Math.min(H*.25,dragY+dy));lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointerup',()=>{
   dragging=false;const now=Date.now();
   if(moved<8){if(now-lastTap<350){recenter();$('controls').style.display='block';}lastTap=now;}
@@ -186,9 +186,21 @@ function drawRoom(x,y,w,h){
   ctx.restore();
 }
 
-function drawScreen(cx,cy,eyeW,eyeH){
-  const sw=eyeW*settings.size,sh=Math.min(eyeH*.78,sw*.60);
-  const x=cx-sw/2,y=cy-sh/2;
+function screenRect(cx,cy,eyeX,eyeW,eyeH){
+  const sw=Math.min(eyeW*settings.size,eyeW*.82);
+  const sh=Math.min(eyeH*.78,sw*.60);
+  const margin=6;
+  const x=Math.max(eyeX+margin,Math.min(eyeX+eyeW-sw-margin,cx-sw/2));
+  const y=Math.max(margin,Math.min(eyeH-sh-margin,cy-sh/2));
+  return{x,y,w:sw,h:sh,cx:x+sw/2};
+}
+function fitFont(text,weight,px,maxW){
+  let size=px;ctx.font=weight+' '+Math.round(size)+'px sans-serif';
+  while(ctx.measureText(text).width>maxW&&size>8){size*=.92;ctx.font=weight+' '+Math.round(size)+'px sans-serif';}
+}
+function drawScreen(cx,cy,eyeX,eyeW,eyeH){
+  const r=screenRect(cx,cy,eyeX,eyeW,eyeH);
+  const sw=r.w,sh=r.h,x=r.x,y=r.y;cx=r.cx;
   ctx.save();
   ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=34;ctx.shadowOffsetY=14;
   const g=ctx.createLinearGradient(x,y,x+sw,y+sh);
@@ -204,14 +216,14 @@ function drawScreen(cx,cy,eyeW,eyeH){
   const time=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   const date=now.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
   ctx.textAlign='center';ctx.fillStyle='#fff';
-  ctx.font='800 '+Math.round(sh*.20)+'px sans-serif';
-  ctx.fillText(time,cx,y+sh*.30);
-  ctx.font='600 '+Math.round(sh*.075)+'px sans-serif';ctx.fillStyle='#bae6fd';
+  fitFont(time,'800',sh*.20,sw*.9);ctx.fillText(time,cx,y+sh*.30);
+  ctx.fillStyle='#bae6fd';fitFont(date+'  •  Passthrough Screen Stage A','600',sh*.075,sw*.9);
   ctx.fillText(date+'  •  Passthrough Screen Stage A',cx,y+sh*.42);
-  ctx.font='800 '+Math.round(sh*.11)+'px sans-serif';ctx.fillStyle='#fde68a';
+  ctx.fillStyle='#fde68a';fitFont('🎮 KAIJU VPET','800',sh*.11,sw*.9);
   ctx.fillText('🎮 KAIJU VPET',cx,y+sh*.60);
-  ctx.font='600 '+Math.round(sh*.068)+'px sans-serif';ctx.fillStyle='#e0e7ff';
+  ctx.fillStyle='#e0e7ff';fitFont('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops','600',sh*.068,sw*.9);
   ctx.fillText('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops',cx,y+sh*.74);
+  fitFont('⭐ Maths Quest   🛠️ Skills Library','600',sh*.068,sw*.9);
   ctx.fillText('⭐ Maths Quest   🛠️ Skills Library',cx,y+sh*.86);
   ctx.restore();
 }
@@ -225,8 +237,10 @@ function loop(t){
   smoothX+=(off.x+dragX-smoothX)*.12;
   smoothY+=(off.y+dragY-smoothY)*.12;
   for(const eye of eyes){
+    ctx.save();ctx.beginPath();ctx.rect(eye.x,0,eye.w,H);ctx.clip();
     drawRoom(eye.x,0,eye.w,H);
-    drawScreen(eye.x+eye.w/2+smoothX,H/2+smoothY,eye.w,H);
+    drawScreen(eye.x+eye.w/2+smoothX,H/2+smoothY,eye.x,eye.w,H);
+    ctx.restore();
   }
   if(stereo){ctx.fillStyle='#000';ctx.fillRect(W/2-2,0,4,H);}
   hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
