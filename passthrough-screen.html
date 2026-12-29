@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Passthrough Screen — Stage A</title>
+<title>Passthrough Screen — Stage A.2</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;
@@ -23,7 +23,7 @@
   button.secondary{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:none}
   button:active{transform:scale(.97)}
   #controls{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;
-    width:min(96vw,860px);padding:12px 16px;border-radius:20px;display:none;
+    width:min(96vw,920px);padding:12px 16px;border-radius:20px;display:none;
     background:rgba(8,12,26,.78);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(14px)}
   #controls .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   label{font-size:13px;color:#dbe7ff;display:block}
@@ -35,7 +35,7 @@
     background:rgba(0,0,0,.55);font-size:11px;line-height:1.45;color:#e0f2fe;pointer-events:none}
   #err{color:#fecaca;display:none}
   .privacy{font-size:13px;color:#a5c4fc!important}
-  @media (max-width:640px){#controls .sliders{grid-template-columns:1fr}}
+  @media (max-width:640px){#controls .sliders{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -45,12 +45,13 @@
 
 <div class="panel" id="startPanel">
   <h1>🥽 Passthrough Screen</h1>
-  <p><b>Stage A:</b> Xreal-style floating screen over your real room, for Google Cardboard.</p>
+  <p><b>Stage A.2:</b> Xreal-style floating screen over your real room, for Google Cardboard. Now with lens distortion correction + IPD.</p>
   <ol>
     <li>Rotate phone to <b>landscape</b></li>
     <li>Tap Start, allow <b>camera</b> and <b>motion</b></li>
     <li>Adjust sliders, tap Fullscreen, then insert into Cardboard</li>
-    <li>Screen stays <b>centre-locked</b> in your view. <b>Drag</b> to move it, <b>double-tap</b> to recentre</li>
+    <li>Screen stays <b>centre-locked</b>. <b>Drag</b> to move, <b>double-tap</b> to recentre</li>
+    <li>In headset: tune <b>Distortion</b> until straight lines look straight, <b>IPD</b> until images merge into one</li>
   </ol>
   <p id="err"></p>
   <div class="row">
@@ -66,6 +67,10 @@
       <input id="size" type="range" min="40" max="82" value="68"></label>
     <label>Room brightness <b id="brightVal">85%</b>
       <input id="bright" type="range" min="25" max="110" value="85"></label>
+    <label>Distortion <b id="distVal">45</b>
+      <input id="dist" type="range" min="0" max="100" value="45"></label>
+    <label>IPD shift <b id="ipdVal">0</b>
+      <input id="ipd" type="range" min="-40" max="40" value="0"></label>
     <label>Gyro sensitivity <b id="gyroVal">10</b>
       <input id="gyro" type="range" min="0" max="24" value="10"></label>
   </div>
@@ -80,22 +85,86 @@
 
 <script>
 "use strict";
-const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const canvas=document.getElementById('view');
 const video=document.getElementById('cam'),hud=document.getElementById('hud');
 const $=id=>document.getElementById(id);
+// Offscreen 2D scene -> WebGL distortion pass (stereo). Mono = undistorted.
+const scene=document.createElement('canvas'),ctx=scene.getContext('2d');
+const screenCv=document.createElement('canvas'),sctx=screenCv.getContext('2d');
 let running=false,stereo=true,cameraOK=false,gyroOK=false,anchored=false;
 let W=0,H=0,dpr=1,fps=0,frames=0,fpsT=performance.now();
 let yaw=0,pitch=0,centerYaw=0,centerPitch=0,hasCenter=false;
 let smoothX=0,smoothY=0,dragX=0,dragY=0,dragging=false,lastPX=0,lastPY=0,moved=0;
-const settings={size:.68,bright:.85,gyro:10};
+const settings={size:.68,bright:.85,gyro:10,dist:45,ipd:0};
 
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);
+// ---------- WebGL barrel distortion ----------
+const gl=canvas.getContext('webgl',{alpha:false,antialias:false})||canvas.getContext('experimental-webgl');
+let glProg=null,glTex=null,glLoc={};
+function initGL(){
+  if(!gl)return false;
+  const vs='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  // Per-eye barrel pre-distortion: sample position pushed outward by (1+k*r^2),
+  // so the convex Cardboard lens straightens it. IPD shifts eye centres apart/together.
+  const fs=`precision mediump float;varying vec2 v;uniform sampler2D tex;
+    uniform float k;uniform float ipd;uniform float stereo;uniform float aspect;
+    void main(){
+      vec2 uv=v;
+      if(stereo>0.5){
+        float eye=step(0.5,v.x);               // 0 left, 1 right
+        vec2 e=vec2(fract(v.x*2.0),v.y);       // eye-local 0..1
+        vec2 c=vec2(0.5+(eye<0.5?ipd:-ipd),0.5);
+        vec2 d=e-c; d.x*=aspect*0.5;
+        float r2=dot(d,d);
+        vec2 sd=c+d*(1.0+k*r2)/vec2(aspect*0.5,1.0);
+        if(sd.x<0.0||sd.x>1.0||sd.y<0.0||sd.y>1.0){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+        uv=vec2((sd.x+eye)*0.5,sd.y);
+      }
+      gl_FragColor=texture2D(tex,uv);
+    }`;
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))return null;return s;}
+  const v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);
+  if(!v||!f)return false;
+  glProg=gl.createProgram();gl.attachShader(glProg,v);gl.attachShader(glProg,f);
+  gl.linkProgram(glProg);
+  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))return false;
+  gl.useProgram(glProg);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(glProg,'p');gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  glTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,glTex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  for(const n of['tex','k','ipd','stereo','aspect'])glLoc[n]=gl.getUniformLocation(glProg,n);
+  return true;
+}
+const glOK=initGL();
+function presentGL(){
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.bindTexture(gl.TEXTURE_2D,glTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,scene);
+  gl.uniform1i(glLoc.tex,0);
+  // dist slider 0..100 -> k 0..0.55 (45 default = moderate Cardboard)
+  gl.uniform1f(glLoc.k,stereo?settings.dist/100*0.55:0);
+  gl.uniform1f(glLoc.ipd,settings.ipd/1000); // -0.04..0.04 of eye width
+  gl.uniform1f(glLoc.stereo,stereo?1:0);
+  gl.uniform1f(glLoc.aspect,W/Math.max(H,1));
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+// Fallback 2D context only if WebGL unavailable
+const ctx2d=glOK?null:canvas.getContext('2d');
+
+function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);
   W=window.innerWidth;H=window.innerHeight;
-  canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  scene.width=W*dpr;scene.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
 window.addEventListener('resize',resize);resize();
 
 function wrap180(a){while(a>180)a-=360;while(a<-180)a+=360;return a;}
-// Screen offset: head turns right (yaw+) -> anchored screen moves left on display.
 function screenOffset(deltaYaw,deltaPitch,sensitivity,eyeW,eyeH){
   const x=-wrap180(deltaYaw)*sensitivity*(eyeW/420);
   const y=wrap180(deltaPitch)*sensitivity*(eyeH/420);
@@ -105,9 +174,7 @@ function recenter(){centerYaw=yaw;centerPitch=pitch;hasCenter=true;dragX=0;dragY
 
 window.addEventListener('deviceorientation',e=>{
   if(e.alpha===null&&e.beta===null)return;
-  gyroOK=true;
-  // Landscape approximation: alpha=yaw, beta=pitch. Good enough for Stage A proof.
-  yaw=e.alpha||0;pitch=e.beta||0;
+  gyroOK=true;yaw=e.alpha||0;pitch=e.beta||0;
   if(!hasCenter)recenter();
 });
 
@@ -127,9 +194,8 @@ async function start(mono){
   }catch(err){
     cameraOK=false;
     $('err').textContent='⚠️ Camera unavailable ('+(err&&err.name||'error')+
-      '). Check permission, use Chrome over HTTPS. You can still test the floating screen + gyro/drag.';
+      '). Check permission, use Chrome over HTTPS. Floating screen + gyro/drag still testable.';
     $('err').style.display='block';
-    // Continue anyway: gradient room fallback so gyro/screen can be judged.
   }
   $('startPanel').style.display='none';
   $('controls').style.display='block';hud.style.display='block';
@@ -144,6 +210,8 @@ function bindSlider(id,key,fmt,scale){
 bindSlider('size','size',v=>v+'%',.01);
 bindSlider('bright','bright',v=>v+'%',.01);
 bindSlider('gyro','gyro',v=>v,1);
+bindSlider('dist','dist',v=>v,1);
+bindSlider('ipd','ipd',v=>v,1);
 $('recenterBtn').onclick=recenter;
 $('modeBtn').onclick=()=>{anchored=!anchored;recenter();
   $('modeBtn').textContent='🧭 Mode: '+(anchored?'Anchored (gyro)':'Centre-locked');};
@@ -153,23 +221,25 @@ $('fsBtn').onclick=()=>{const el=document.documentElement;
   if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});};
 $('hideBtn').onclick=()=>{$('controls').style.display='none';};
 
-// Drag moves screen offset; double-tap recentres + shows controls.
 let lastTap=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
-  const eyeW=stereo?W/2:W;dragX=Math.max(-eyeW*.25,Math.min(eyeW*.25,dragX+dx));dragY=Math.max(-H*.25,Math.min(H*.25,dragY+dy));lastPX=e.clientX;lastPY=e.clientY;});
+  const eyeW=stereo?W/2:W;
+  dragX=Math.max(-eyeW*.18,Math.min(eyeW*.18,dragX+dx));
+  dragY=Math.max(-H*.18,Math.min(H*.18,dragY+dy));
+  lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointerup',()=>{
   dragging=false;const now=Date.now();
   if(moved<8){if(now-lastTap<350){recenter();$('controls').style.display='block';}lastTap=now;}
 });
 
-function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
 function drawRoom(x,y,w,h){
-  ctx.save();roundRect(x+4,y+4,w-8,h-8,Math.min(w,h)*.16);ctx.clip();
+  ctx.save();roundRect(ctx,x+4,y+4,w-8,h-8,Math.min(w,h)*.16);ctx.clip();
   if(cameraOK&&video.videoWidth){
     const scale=Math.max(w/video.videoWidth,h/video.videoHeight);
     const vw=video.videoWidth*scale,vh=video.videoHeight*scale;
@@ -186,46 +256,62 @@ function drawRoom(x,y,w,h){
   ctx.restore();
 }
 
+// Screen rect always inside its eye half: max 82% of half width, clamped with margin.
 function screenRect(cx,cy,eyeX,eyeW,eyeH){
   const sw=Math.min(eyeW*settings.size,eyeW*.82);
-  const sh=Math.min(eyeH*.78,sw*.60);
-  const margin=6;
+  const sh=Math.min(eyeH*.72,sw*.60);
+  const margin=8;
   const x=Math.max(eyeX+margin,Math.min(eyeX+eyeW-sw-margin,cx-sw/2));
   const y=Math.max(margin,Math.min(eyeH-sh-margin,cy-sh/2));
-  return{x,y,w:sw,h:sh,cx:x+sw/2};
+  return{x,y,w:sw,h:sh,cx:x+sw/2,cy:y+sh/2};
 }
-function fitFont(text,weight,px,maxW){
-  let size=px;ctx.font=weight+' '+Math.round(size)+'px sans-serif';
-  while(ctx.measureText(text).width>maxW&&size>8){size*=.92;ctx.font=weight+' '+Math.round(size)+'px sans-serif';}
+function fitFont(c,text,weight,px,maxW){
+  let size=px;c.font=weight+' '+Math.round(size)+'px sans-serif';
+  while(c.measureText(text).width>maxW&&size>8){size*=.92;c.font=weight+' '+Math.round(size)+'px sans-serif';}
 }
+// Draw floating screen content to offscreen, then slice-draw with slight
+// cylindrical curve: edge columns shorter + shifted, centre tallest.
 function drawScreen(cx,cy,eyeX,eyeW,eyeH){
-  const r=screenRect(cx,cy,eyeX,eyeW,eyeH);
-  const sw=r.w,sh=r.h,x=r.x,y=r.y;cx=r.cx;
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=34;ctx.shadowOffsetY=14;
-  const g=ctx.createLinearGradient(x,y,x+sw,y+sh);
-  g.addColorStop(0,'rgba(14,24,52,.92)');g.addColorStop(.55,'rgba(30,27,75,.92)');
-  g.addColorStop(1,'rgba(8,47,73,.92)');
-  roundRect(x,y,sw,sh,26);ctx.fillStyle=g;ctx.fill();
-  ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.stroke();
-  // shine
-  ctx.clip();const sg=ctx.createLinearGradient(x,y,x+sw,y+sh*.5);
+  const r=screenRect(cx,cy,eyeX,eyeW,eyeH),sw=r.w,sh=r.h;
+  const pad=40;
+  screenCv.width=(sw+pad*2)*dpr;screenCv.height=(sh+pad*2)*dpr;
+  sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,sw+pad*2,sh+pad*2);
+  const x=pad,y=pad,scx=pad+sw/2;
+  sctx.save();
+  sctx.shadowColor='rgba(0,0,0,.55)';sctx.shadowBlur=30;sctx.shadowOffsetY=12;
+  const g=sctx.createLinearGradient(x,y,x+sw,y+sh);
+  g.addColorStop(0,'rgba(14,24,52,.94)');g.addColorStop(.55,'rgba(30,27,75,.94)');
+  g.addColorStop(1,'rgba(8,47,73,.94)');
+  roundRect(sctx,x,y,sw,sh,26);sctx.fillStyle=g;sctx.fill();
+  sctx.shadowBlur=0;sctx.lineWidth=2;sctx.strokeStyle='rgba(255,255,255,.65)';sctx.stroke();
+  sctx.clip();
+  const sg=sctx.createLinearGradient(x,y,x+sw,y+sh*.5);
   sg.addColorStop(0,'rgba(255,255,255,.20)');sg.addColorStop(.5,'rgba(255,255,255,0)');
-  ctx.fillStyle=sg;ctx.fillRect(x,y,sw,sh);
+  sctx.fillStyle=sg;sctx.fillRect(x,y,sw,sh);
   const now=new Date();
   const time=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   const date=now.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
-  ctx.textAlign='center';ctx.fillStyle='#fff';
-  fitFont(time,'800',sh*.20,sw*.9);ctx.fillText(time,cx,y+sh*.30);
-  ctx.fillStyle='#bae6fd';fitFont(date+'  •  Passthrough Screen Stage A','600',sh*.075,sw*.9);
-  ctx.fillText(date+'  •  Passthrough Screen Stage A',cx,y+sh*.42);
-  ctx.fillStyle='#fde68a';fitFont('🎮 KAIJU VPET','800',sh*.11,sw*.9);
-  ctx.fillText('🎮 KAIJU VPET',cx,y+sh*.60);
-  ctx.fillStyle='#e0e7ff';fitFont('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops','600',sh*.068,sw*.9);
-  ctx.fillText('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops',cx,y+sh*.74);
-  fitFont('⭐ Maths Quest   🛠️ Skills Library','600',sh*.068,sw*.9);
-  ctx.fillText('⭐ Maths Quest   🛠️ Skills Library',cx,y+sh*.86);
-  ctx.restore();
+  sctx.textAlign='center';sctx.fillStyle='#fff';
+  fitFont(sctx,time,'800',sh*.20,sw*.9);sctx.fillText(time,scx,y+sh*.30);
+  sctx.fillStyle='#bae6fd';fitFont(sctx,date+'  •  Passthrough Stage A.2','600',sh*.075,sw*.9);
+  sctx.fillText(date+'  •  Passthrough Stage A.2',scx,y+sh*.42);
+  sctx.fillStyle='#fde68a';fitFont(sctx,'🎮 KAIJU VPET','800',sh*.11,sw*.9);
+  sctx.fillText('🎮 KAIJU VPET',scx,y+sh*.60);
+  sctx.fillStyle='#e0e7ff';fitFont(sctx,'🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops','600',sh*.068,sw*.9);
+  sctx.fillText('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops',scx,y+sh*.74);
+  fitFont(sctx,'⭐ Maths Quest   🛠️ Skills Library','600',sh*.068,sw*.9);
+  sctx.fillText('⭐ Maths Quest   🛠️ Skills Library',scx,y+sh*.86);
+  sctx.restore();
+  // Curved slice draw (stereo only; mono flat)
+  const slices=stereo?36:1,curve=stereo?0.10:0;
+  for(let i=0;i<slices;i++){
+    const u0=i/slices,u1=(i+1)/slices,um=(u0+u1)/2;
+    const bend=1-curve*Math.pow(Math.abs(um-.5)*2,2); // edges 90% height
+    const dh=(sh+pad*2)*bend;
+    ctx.drawImage(screenCv,
+      u0*screenCv.width,0,(u1-u0)*screenCv.width,screenCv.height,
+      r.x-pad+u0*(sw+pad*2),r.cy-dh/2,(u1-u0)*(sw+pad*2)+1,dh);
+  }
 }
 
 function loop(t){
@@ -243,9 +329,12 @@ function loop(t){
     ctx.restore();
   }
   if(stereo){ctx.fillStyle='#000';ctx.fillRect(W/2-2,0,4,H);}
+  if(glOK)presentGL();
+  else if(ctx2d){ctx2d.setTransform(1,0,0,1,0,0);ctx2d.drawImage(scene,0,0);}
   hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
     '<br>Mode: '+(anchored?'🧭 Anchored (gyro '+(gyroOK?'✅':'⚠️')+')':'🎯 Centre-locked')+
-    '<br>Drag=move screen • Double-tap=recenter+controls';
+    '<br>Distortion '+settings.dist+' • IPD '+settings.ipd+(glOK?'':' • ⚠️ no WebGL')+
+    '<br>Drag=move • Double-tap=recenter+controls';
   requestAnimationFrame(loop);
 }
 </script>
