@@ -50,7 +50,7 @@
     <li>Rotate phone to <b>landscape</b></li>
     <li>Tap Start, allow <b>camera</b> and <b>motion</b></li>
     <li>Adjust sliders, tap Fullscreen, then insert into Cardboard</li>
-    <li>Turn head slightly — screen should stay anchored. Tap screen to recenter</li>
+    <li>Screen stays <b>centre-locked</b> in your view. <b>Drag</b> to move it, <b>double-tap</b> to recentre</li>
   </ol>
   <p id="err"></p>
   <div class="row">
@@ -71,6 +71,7 @@
   </div>
   <div class="row">
     <button id="recenterBtn" class="secondary">🎯 Recenter</button>
+    <button id="modeBtn" class="secondary">🧭 Mode: Centre-locked</button>
     <button id="stereoBtn" class="secondary">👀 Stereo: ON</button>
     <button id="fsBtn" class="secondary">⛶ Fullscreen</button>
     <button id="hideBtn">Hide controls → insert phone</button>
@@ -82,7 +83,7 @@
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const video=document.getElementById('cam'),hud=document.getElementById('hud');
 const $=id=>document.getElementById(id);
-let running=false,stereo=true,cameraOK=false,gyroOK=false;
+let running=false,stereo=true,cameraOK=false,gyroOK=false,anchored=false;
 let W=0,H=0,dpr=1,fps=0,frames=0,fpsT=performance.now();
 let yaw=0,pitch=0,centerYaw=0,centerPitch=0,hasCenter=false;
 let smoothX=0,smoothY=0,dragX=0,dragY=0,dragging=false,lastPX=0,lastPY=0,moved=0;
@@ -144,21 +145,23 @@ bindSlider('size','size',v=>v+'%',.01);
 bindSlider('bright','bright',v=>v+'%',.01);
 bindSlider('gyro','gyro',v=>v,1);
 $('recenterBtn').onclick=recenter;
+$('modeBtn').onclick=()=>{anchored=!anchored;recenter();
+  $('modeBtn').textContent='🧭 Mode: '+(anchored?'Anchored (gyro)':'Centre-locked');};
 $('stereoBtn').onclick=()=>{stereo=!stereo;
   $('stereoBtn').textContent='👀 Stereo: '+(stereo?'ON':'OFF');};
 $('fsBtn').onclick=()=>{const el=document.documentElement;
   if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});};
 $('hideBtn').onclick=()=>{$('controls').style.display='none';};
 
-// Drag = look-around fallback; tap = recenter; double-tap = show controls.
+// Drag moves screen offset; double-tap recentres + shows controls.
 let lastTap=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
-  dragX+=dx;dragY+=dy;lastPX=e.clientX;lastPY=e.clientY;});
+  dragX=Math.max(-W*.35,Math.min(W*.35,dragX+dx));dragY=Math.max(-H*.35,Math.min(H*.35,dragY+dy));lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointerup',()=>{
   dragging=false;const now=Date.now();
-  if(moved<8){if(now-lastTap<350)$('controls').style.display='block';else recenter();lastTap=now;}
+  if(moved<8){if(now-lastTap<350){recenter();$('controls').style.display='block';}lastTap=now;}
 });
 
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
@@ -218,7 +221,7 @@ function loop(t){
   frames++;if(t-fpsT>=1000){fps=frames;frames=0;fpsT=t;}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const eyes=stereo?[{x:0,w:W/2},{x:W/2,w:W/2}]:[{x:0,w:W}];
-  const off=screenOffset(yaw-centerYaw,pitch-centerPitch,settings.gyro,eyes[0].w,H);
+  const off=anchored?screenOffset(yaw-centerYaw,pitch-centerPitch,settings.gyro,eyes[0].w,H):{x:0,y:0};
   smoothX+=(off.x+dragX-smoothX)*.12;
   smoothY+=(off.y+dragY-smoothY)*.12;
   for(const eye of eyes){
@@ -227,8 +230,8 @@ function loop(t){
   }
   if(stereo){ctx.fillStyle='#000';ctx.fillRect(W/2-2,0,4,H);}
   hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
-    '<br>Gyro: '+(gyroOK?'✅ on':'⚠️ drag to look')+
-    '<br>Tap=recenter • Double-tap=controls';
+    '<br>Mode: '+(anchored?'🧭 Anchored (gyro '+(gyroOK?'✅':'⚠️')+')':'🎯 Centre-locked')+
+    '<br>Drag=move screen • Double-tap=recenter+controls';
   requestAnimationFrame(loop);
 }
 </script>
