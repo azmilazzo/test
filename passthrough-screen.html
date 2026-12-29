@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Passthrough Screen — Stage A</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000;touch-action:none}
+  #cam{display:none}
+  .panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
+    width:min(92vw,520px);max-height:94vh;overflow:auto;padding:22px;border-radius:24px;
+    background:rgba(10,16,34,.88);border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 24px 70px rgba(0,0,0,.6);backdrop-filter:blur(16px)}
+  .panel h1{margin:0 0 6px;font-size:28px}
+  .panel p{margin:6px 0;line-height:1.45;color:#dbe7ff}
+  .panel ol{margin:10px 0;padding-left:22px;line-height:1.55;color:#eef4ff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:750;cursor:pointer;
+    background:linear-gradient(135deg,#38bdf8,#818cf8);color:#fff;box-shadow:0 10px 28px rgba(56,189,248,.35)}
+  button.secondary{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:none}
+  button:active{transform:scale(.97)}
+  #controls{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;
+    width:min(96vw,860px);padding:12px 16px;border-radius:20px;display:none;
+    background:rgba(8,12,26,.78);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(14px)}
+  #controls .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  label{font-size:13px;color:#dbe7ff;display:block}
+  label b{color:#fff;float:right}
+  input[type=range]{width:100%;accent-color:#38bdf8;height:28px}
+  #controls .row{margin-top:6px}
+  #controls button{padding:10px 16px;font-size:14px}
+  #hud{position:fixed;left:10px;top:10px;z-index:8;padding:8px 12px;border-radius:12px;display:none;
+    background:rgba(0,0,0,.55);font-size:13px;line-height:1.5;color:#e0f2fe;pointer-events:none}
+  #err{color:#fecaca;display:none}
+  .privacy{font-size:13px;color:#a5c4fc!important}
+  @media (max-width:640px){#controls .sliders{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<video id="cam" playsinline muted autoplay></video>
+<div id="hud"></div>
+
+<div class="panel" id="startPanel">
+  <h1>🥽 Passthrough Screen</h1>
+  <p><b>Stage A:</b> Xreal-style floating screen over your real room, for Google Cardboard.</p>
+  <ol>
+    <li>Rotate phone to <b>landscape</b></li>
+    <li>Tap Start, allow <b>camera</b> and <b>motion</b></li>
+    <li>Adjust sliders, tap Fullscreen, then insert into Cardboard</li>
+    <li>Turn head slightly — screen should stay anchored. Tap screen to recenter</li>
+  </ol>
+  <p id="err"></p>
+  <div class="row">
+    <button id="startBtn">▶ Start passthrough</button>
+    <button id="monoStartBtn" class="secondary">Test without Cardboard (mono)</button>
+  </div>
+  <p class="privacy">🔒 Privacy: camera video stays on your phone. Nothing is uploaded or recorded.</p>
+</div>
+
+<div id="controls">
+  <div class="sliders">
+    <label>Screen size <b id="sizeVal">68%</b>
+      <input id="size" type="range" min="40" max="92" value="68"></label>
+    <label>Room brightness <b id="brightVal">85%</b>
+      <input id="bright" type="range" min="25" max="110" value="85"></label>
+    <label>Gyro sensitivity <b id="gyroVal">10</b>
+      <input id="gyro" type="range" min="0" max="24" value="10"></label>
+  </div>
+  <div class="row">
+    <button id="recenterBtn" class="secondary">🎯 Recenter</button>
+    <button id="stereoBtn" class="secondary">👀 Stereo: ON</button>
+    <button id="fsBtn" class="secondary">⛶ Fullscreen</button>
+    <button id="hideBtn">Hide controls → insert phone</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const video=document.getElementById('cam'),hud=document.getElementById('hud');
+const $=id=>document.getElementById(id);
+let running=false,stereo=true,cameraOK=false,gyroOK=false;
+let W=0,H=0,dpr=1,fps=0,frames=0,fpsT=performance.now();
+let yaw=0,pitch=0,centerYaw=0,centerPitch=0,hasCenter=false;
+let smoothX=0,smoothY=0,dragX=0,dragY=0,dragging=false,lastPX=0,lastPY=0,moved=0;
+const settings={size:.68,bright:.85,gyro:10};
+
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+window.addEventListener('resize',resize);resize();
+
+function wrap180(a){while(a>180)a-=360;while(a<-180)a+=360;return a;}
+// Screen offset: head turns right (yaw+) -> anchored screen moves left on display.
+function screenOffset(deltaYaw,deltaPitch,sensitivity,eyeW,eyeH){
+  const x=-wrap180(deltaYaw)*sensitivity*(eyeW/420);
+  const y=wrap180(deltaPitch)*sensitivity*(eyeH/420);
+  return{x:Math.max(-eyeW*.45,Math.min(eyeW*.45,x)),
+         y:Math.max(-eyeH*.40,Math.min(eyeH*.40,y))};}
+function recenter(){centerYaw=yaw;centerPitch=pitch;hasCenter=true;dragX=0;dragY=0;}
+
+window.addEventListener('deviceorientation',e=>{
+  if(e.alpha===null&&e.beta===null)return;
+  gyroOK=true;
+  // Landscape approximation: alpha=yaw, beta=pitch. Good enough for Stage A proof.
+  yaw=e.alpha||0;pitch=e.beta||0;
+  if(!hasCenter)recenter();
+});
+
+async function start(mono){
+  stereo=!mono;$('stereoBtn').textContent='👀 Stereo: '+(stereo?'ON':'OFF');
+  $('err').style.display='none';
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&
+       typeof DeviceOrientationEvent.requestPermission==='function'){
+      try{await DeviceOrientationEvent.requestPermission();}catch(_){}
+    }
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia(
+      {video:{facingMode:{exact:'environment'}},audio:false});}
+    catch(_){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+    video.srcObject=stream;await video.play();cameraOK=true;
+  }catch(err){
+    cameraOK=false;
+    $('err').textContent='⚠️ Camera unavailable ('+(err&&err.name||'error')+
+      '). Check permission, use Chrome over HTTPS. You can still test the floating screen + gyro/drag.';
+    $('err').style.display='block';
+    // Continue anyway: gradient room fallback so gyro/screen can be judged.
+  }
+  $('startPanel').style.display='none';
+  $('controls').style.display='block';hud.style.display='block';
+  running=true;recenter();requestAnimationFrame(loop);
+}
+$('startBtn').onclick=()=>start(false);
+$('monoStartBtn').onclick=()=>start(true);
+
+function bindSlider(id,key,fmt,scale){
+  $(id).addEventListener('input',e=>{settings[key]=e.target.value*scale;
+    $(id+'Val').textContent=fmt(e.target.value);});}
+bindSlider('size','size',v=>v+'%',.01);
+bindSlider('bright','bright',v=>v+'%',.01);
+bindSlider('gyro','gyro',v=>v,1);
+$('recenterBtn').onclick=recenter;
+$('stereoBtn').onclick=()=>{stereo=!stereo;
+  $('stereoBtn').textContent='👀 Stereo: '+(stereo?'ON':'OFF');};
+$('fsBtn').onclick=()=>{const el=document.documentElement;
+  if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});};
+$('hideBtn').onclick=()=>{$('controls').style.display='none';};
+
+// Drag = look-around fallback; tap = recenter; double-tap = show controls.
+let lastTap=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;
+  const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
+  dragX+=dx;dragY+=dy;lastPX=e.clientX;lastPY=e.clientY;});
+canvas.addEventListener('pointerup',()=>{
+  dragging=false;const now=Date.now();
+  if(moved<8){if(now-lastTap<350)$('controls').style.display='block';else recenter();lastTap=now;}
+});
+
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function drawRoom(x,y,w,h){
+  ctx.save();roundRect(x+4,y+4,w-8,h-8,Math.min(w,h)*.16);ctx.clip();
+  if(cameraOK&&video.videoWidth){
+    const scale=Math.max(w/video.videoWidth,h/video.videoHeight);
+    const vw=video.videoWidth*scale,vh=video.videoHeight*scale;
+    ctx.filter='brightness('+settings.bright+')';
+    ctx.drawImage(video,x+(w-vw)/2,y+(h-vh)/2,vw,vh);
+    ctx.filter='none';
+  }else{
+    const g=ctx.createLinearGradient(x,y,x,y+h);
+    g.addColorStop(0,'#1e3a5f');g.addColorStop(1,'#0b1020');
+    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='600 16px sans-serif';
+    ctx.textAlign='center';ctx.fillText('No camera — fallback room',x+w/2,y+h-24);
+  }
+  ctx.restore();
+}
+
+function drawScreen(cx,cy,eyeW,eyeH){
+  const sw=eyeW*settings.size,sh=Math.min(eyeH*.78,sw*.60);
+  const x=cx-sw/2,y=cy-sh/2;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=34;ctx.shadowOffsetY=14;
+  const g=ctx.createLinearGradient(x,y,x+sw,y+sh);
+  g.addColorStop(0,'rgba(14,24,52,.92)');g.addColorStop(.55,'rgba(30,27,75,.92)');
+  g.addColorStop(1,'rgba(8,47,73,.92)');
+  roundRect(x,y,sw,sh,26);ctx.fillStyle=g;ctx.fill();
+  ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.65)';ctx.stroke();
+  // shine
+  ctx.clip();const sg=ctx.createLinearGradient(x,y,x+sw,y+sh*.5);
+  sg.addColorStop(0,'rgba(255,255,255,.20)');sg.addColorStop(.5,'rgba(255,255,255,0)');
+  ctx.fillStyle=sg;ctx.fillRect(x,y,sw,sh);
+  const now=new Date();
+  const time=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const date=now.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+  ctx.textAlign='center';ctx.fillStyle='#fff';
+  ctx.font='800 '+Math.round(sh*.20)+'px sans-serif';
+  ctx.fillText(time,cx,y+sh*.30);
+  ctx.font='600 '+Math.round(sh*.075)+'px sans-serif';ctx.fillStyle='#bae6fd';
+  ctx.fillText(date+'  •  Passthrough Screen Stage A',cx,y+sh*.42);
+  ctx.font='800 '+Math.round(sh*.11)+'px sans-serif';ctx.fillStyle='#fde68a';
+  ctx.fillText('🎮 KAIJU VPET',cx,y+sh*.60);
+  ctx.font='600 '+Math.round(sh*.068)+'px sans-serif';ctx.fillStyle='#e0e7ff';
+  ctx.fillText('🧹 CleanPro   👥 HR Portal   🏢 Tengah Ops',cx,y+sh*.74);
+  ctx.fillText('⭐ Maths Quest   🛠️ Skills Library',cx,y+sh*.86);
+  ctx.restore();
+}
+
+function loop(t){
+  if(!running)return;
+  frames++;if(t-fpsT>=1000){fps=frames;frames=0;fpsT=t;}
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const eyes=stereo?[{x:0,w:W/2},{x:W/2,w:W/2}]:[{x:0,w:W}];
+  const off=screenOffset(yaw-centerYaw,pitch-centerPitch,settings.gyro,eyes[0].w,H);
+  smoothX+=(off.x+dragX-smoothX)*.12;
+  smoothY+=(off.y+dragY-smoothY)*.12;
+  for(const eye of eyes){
+    drawRoom(eye.x,0,eye.w,H);
+    drawScreen(eye.x+eye.w/2+smoothX,H/2+smoothY,eye.w,H);
+  }
+  if(stereo){ctx.fillStyle='#000';ctx.fillRect(W/2-2,0,4,H);}
+  hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
+    '<br>Gyro: '+(gyroOK?'✅ on':'⚠️ drag to look')+
+    '<br>Tap=recenter • Double-tap=controls';
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
