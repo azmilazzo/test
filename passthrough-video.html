@@ -53,6 +53,7 @@
     <li>Tap <b>Choose video</b>, pick a local file</li><li>Tap Start, allow <b>camera</b> and <b>motion</b></li>
     <li>Adjust sliders, tap Fullscreen, then insert into Cardboard</li>
     <li>Screen stays <b>centre-locked</b>. <b>Drag</b> to move, <b>double-tap</b> to recentre</li>
+    <li>Buttons are <b>inside the floating screen</b> (both eyes): Load, Play/Pause, Seek, Transparency, Fullscreen. <b>Tap screen</b> to show/hide them</li>
     <li>In headset: tune <b>Distortion</b> until straight lines look straight, <b>IPD</b> until images merge into one</li>
   </ol>
   <p id="err"></p>
@@ -83,6 +84,8 @@
       <input id="ipd" type="range" min="-40" max="40" value="0"></label>
     <label>Gyro sensitivity <b id="gyroVal">10</b>
       <input id="gyro" type="range" min="0" max="24" value="10"></label>
+    <label>Screen transparency <b id="transVal">0%</b>
+      <input id="trans" type="range" min="0" max="80" value="0"></label>
   </div>
   <div class="row">
     <button id="recenterBtn" class="secondary">🎯 Recenter</button>
@@ -106,7 +109,8 @@ let running=false,stereo=true,cameraOK=false,gyroOK=false,anchored=false;
 let W=0,H=0,dpr=1,fps=0,frames=0,fpsT=performance.now();
 let yaw=0,pitch=0,centerYaw=0,centerPitch=0,hasCenter=false;
 let smoothX=0,smoothY=0,dragX=0,dragY=0,dragging=false,lastPX=0,lastPY=0,moved=0;
-const settings={size:.68,bright:.85,gyro:10,dist:45,ipd:0};
+const settings={size:.68,bright:.85,gyro:10,dist:45,ipd:0,transparency:0};
+let screenControls=true,controlsShownAt=performance.now(),screenHits=[],controlPointer=false,seekPointer=false,transPointer=false,pendingTap=null;
 
 // ---------- WebGL barrel distortion ----------
 const gl=canvas.getContext('webgl',{alpha:false,antialias:false})||canvas.getContext('experimental-webgl');
@@ -221,10 +225,12 @@ $('filePick').addEventListener('change',e=>{const f=e.target.files[0];if(!f)retu
   if(localURL)URL.revokeObjectURL(localURL);
   localURL=URL.createObjectURL(f);localVid.src=localURL;localVid.volume=.8;
   $('fileName').textContent='Selected: '+f.name;
-  localVid.play().catch(()=>{});$('playBtn').textContent='⏸ Pause';});
-$('playBtn').onclick=()=>{if(!localVid.src){$('filePick').click();return;}
-  if(localVid.paused){localVid.play();$('playBtn').textContent='⏸ Pause';}
-  else{localVid.pause();$('playBtn').textContent='▶ Play';}};
+  localVid.play().catch(()=>{});$('playBtn').textContent='⏸ Pause';showScreenControls();});
+function syncPlayBtn(){$('playBtn').textContent=localVid.paused?'▶ Play':'⏸ Pause';}
+function showScreenControls(){screenControls=true;controlsShownAt=performance.now();}
+function togglePlay(){if(!localVid.src){$('filePick').click();return;}
+  if(localVid.paused)localVid.play();else localVid.pause();syncPlayBtn();showScreenControls();}
+$('playBtn').onclick=togglePlay;
 $('seek').addEventListener('input',e=>{seeking=true;
   if(localVid.duration)localVid.currentTime=e.target.value/1000*localVid.duration;});
 $('seek').addEventListener('change',()=>seeking=false);
@@ -241,6 +247,7 @@ bindSlider('bright','bright',v=>v+'%',.01);
 bindSlider('gyro','gyro',v=>v,1);
 bindSlider('dist','dist',v=>v,1);
 bindSlider('ipd','ipd',v=>v,1);
+bindSlider('trans','transparency',v=>v+'%',.01);
 $('recenterBtn').onclick=recenter;
 $('modeBtn').onclick=()=>{anchored=!anchored;recenter();
   $('modeBtn').textContent='🧭 Mode: '+(anchored?'Anchored (gyro)':'Centre-locked');};
@@ -251,16 +258,97 @@ $('fsBtn').onclick=()=>{const el=document.documentElement;
 $('hideBtn').onclick=()=>{$('controls').style.display='none';};
 
 let lastTap=0;
-canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;});
+// In-screen control layout, in screen-local coordinates (0..sw, 0..sh).
+// Same layout drives drawing (both eyes) and tap hit-testing.
+function controlLayout(sw,sh){
+  const barH=Math.max(104,Math.min(132,sh*.34));
+  const bar={x:8,y:sh-barH-8,w:sw-16,h:barH};
+  const seek={x:bar.x+12,y:bar.y+8,w:Math.max(60,bar.w-112),h:22};
+  const time={x:seek.x+seek.w+6,y:bar.y+8,w:82,h:22};
+  const trans={x:bar.x+118,y:bar.y+34,w:Math.max(60,bar.w-190),h:22};
+  const transVal={x:trans.x+trans.w+6,y:bar.y+34,w:52,h:22};
+  const by=bar.y+60,bh=barH-68,gap=8,bw=(bar.w-24-gap*2)/3;
+  const load={x:bar.x+12,y:by,w:bw,h:bh};
+  const play={x:load.x+bw+gap,y:by,w:bw,h:bh};
+  const full={x:play.x+bw+gap,y:by,w:bw,h:bh};
+  const centreLoad={x:sw/2-Math.min(sw*.72,280)/2,y:sh*.66,w:Math.min(sw*.72,280),h:56};
+  return{bar,seek,time,trans,transVal,load,play,full,centreLoad};
+}
+function controlsVisible(){
+  if(!localVid.src||localVid.paused)return true;
+  if(screenControls&&performance.now()-controlsShownAt>4000)screenControls=false;
+  return screenControls;
+}
+function hitRect(px,py,r){return px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;}
+// Returns {action,frac} for a tap at canvas CSS coords, or null.
+function screenHit(px,py){
+  for(const hit of screenHits){
+    const lx=px-hit.r.x,ly=py-hit.r.y;
+    if(lx<0||ly<0||lx>hit.r.w||ly>hit.r.h)continue;
+    const L=controlLayout(hit.r.w,hit.r.h);
+    if(!localVid.src&&hitRect(lx,ly,L.centreLoad))return{action:'load'};
+    if(controlsVisible()){
+      if(hitRect(lx,ly,L.load))return{action:'load'};
+      if(hitRect(lx,ly,L.play))return{action:'play'};
+      if(hitRect(lx,ly,L.full))return{action:'full'};
+      if(hitRect(lx,ly,L.seek))return{action:'seek',frac:Math.max(0,Math.min(1,(lx-L.seek.x)/L.seek.w))};
+      if(hitRect(lx,ly,L.trans))return{action:'trans',frac:Math.max(0,Math.min(1,(lx-L.trans.x)/L.trans.w))};
+      if(hitRect(lx,ly,L.bar))return{action:'bar'};
+    }
+    return{action:'screen'};
+  }
+  return null;
+}
+function applySeek(frac){if(localVid.duration)localVid.currentTime=frac*localVid.duration;showScreenControls();}
+function applyTrans(frac){settings.transparency=frac*.8; // slider 0..80%
+  $('trans').value=Math.round(settings.transparency*100);
+  $('transVal').textContent=Math.round(settings.transparency*100)+'%';
+  showScreenControls();}
+function toggleFullscreen(){
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(()=>{});
+  showScreenControls();}
+
+canvas.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastPX=e.clientX;lastPY=e.clientY;
+  const hit=screenHit(e.clientX,e.clientY);
+  controlPointer=!!hit&&hit.action!=='screen';
+  seekPointer=!!hit&&hit.action==='seek';
+  transPointer=!!hit&&hit.action==='trans';
+  if(seekPointer)applySeek(hit.frac);
+  if(transPointer)applyTrans(hit.frac);});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(seekPointer||transPointer){const hit=screenHit(e.clientX,e.clientY);
+    // Recompute fraction against the eye the pointer is in, even past track ends.
+    for(const h of screenHits){const L=controlLayout(h.r.w,h.r.h);
+      const track=seekPointer?L.seek:L.trans;
+      if(e.clientX>=h.r.x&&e.clientX<=h.r.x+h.r.w){
+        const frac=Math.max(0,Math.min(1,(e.clientX-h.r.x-track.x)/track.w));
+        if(seekPointer)applySeek(frac);else applyTrans(frac);break;}}
+    lastPX=e.clientX;lastPY=e.clientY;return;}
+  if(controlPointer){lastPX=e.clientX;lastPY=e.clientY;return;}
   const eyeW=stereo?W/2:W;
   dragX=Math.max(-eyeW*.18,Math.min(eyeW*.18,dragX+dx));
   dragY=Math.max(-H*.18,Math.min(H*.18,dragY+dy));
   lastPX=e.clientX;lastPY=e.clientY;});
-canvas.addEventListener('pointerup',()=>{
-  dragging=false;const now=Date.now();
-  if(moved<8){if(now-lastTap<350){recenter();$('controls').style.display='block';}lastTap=now;}
+canvas.addEventListener('pointerup',e=>{
+  dragging=false;const wasControl=controlPointer,wasSeek=seekPointer,wasTrans=transPointer;
+  controlPointer=false;seekPointer=false;transPointer=false;
+  if(moved>=8)return;
+  const hit=screenHit(e.clientX,e.clientY);
+  if(hit&&hit.action==='load'){$('filePick').click();showScreenControls();return;}
+  if(hit&&hit.action==='play'){togglePlay();return;}
+  if(hit&&hit.action==='full'){toggleFullscreen();return;}
+  if(wasSeek||wasTrans||(hit&&hit.action==='bar')){showScreenControls();return;}
+  const now=Date.now();
+  if(now-lastTap<350){ // double-tap: recentre + tuning controls
+    if(pendingTap){clearTimeout(pendingTap);pendingTap=null;}
+    recenter();$('controls').style.display='block';showScreenControls();lastTap=0;return;}
+  lastTap=now;
+  if(hit&&hit.action==='screen'){ // single tap toggles in-screen buttons (delayed vs double-tap)
+    pendingTap=setTimeout(()=>{pendingTap=null;
+      if(screenControls&&!localVid.paused)screenControls=false;else showScreenControls();},360);}
 });
 
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);
@@ -299,10 +387,48 @@ function fitFont(c,text,weight,px,maxW){
   let size=px;c.font=weight+' '+Math.round(size)+'px sans-serif';
   while(c.measureText(text).width>maxW&&size>8){size*=.92;c.font=weight+' '+Math.round(size)+'px sans-serif';}
 }
+function drawBtn(c,r,label,primary){
+  roundRect(c,r.x,r.y,r.w,r.h,Math.min(16,r.h/2));
+  c.fillStyle=primary?'rgba(56,189,248,.92)':'rgba(255,255,255,.16)';c.fill();
+  c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.55)';c.stroke();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  fitFont(c,label,'800',Math.min(20,r.h*.42),r.w-10);
+  c.fillText(label,r.x+r.w/2,r.y+r.h/2+1);c.textBaseline='alphabetic';}
+function drawTrack(c,r,frac){
+  const cy=r.y+r.h/2;
+  roundRect(c,r.x,cy-4,r.w,8,4);c.fillStyle='rgba(255,255,255,.28)';c.fill();
+  if(frac>0){roundRect(c,r.x,cy-4,Math.max(8,r.w*frac),8,4);
+    c.fillStyle='#38bdf8';c.fill();}
+  c.beginPath();c.arc(r.x+r.w*frac,cy,9,0,Math.PI*2);
+  c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle='#0284c7';c.stroke();}
+function drawScreenControls(c,sw,sh){
+  if(!controlsVisible())return;
+  const L=controlLayout(sw,sh);
+  roundRect(c,L.bar.x,L.bar.y,L.bar.w,L.bar.h,18);
+  c.fillStyle='rgba(5,10,24,.82)';c.fill();
+  c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.4)';c.stroke();
+  const frac=localVid.duration?localVid.currentTime/localVid.duration:0;
+  drawTrack(c,L.seek,frac);
+  c.fillStyle='#e0f2fe';c.textAlign='left';c.textBaseline='middle';
+  fitFont(c,fmtT(localVid.currentTime)+' / '+fmtT(localVid.duration),'700',15,L.time.w);
+  c.fillText(fmtT(localVid.currentTime)+' / '+fmtT(localVid.duration),L.time.x,L.time.y+L.time.h/2+1);
+  c.fillStyle='#e0f2fe';fitFont(c,'👻 Transparency','700',15,104);
+  c.fillText('👻 Transparency',L.bar.x+12,L.trans.y+L.trans.h/2+1);
+  drawTrack(c,L.trans,settings.transparency/.8);
+  fitFont(c,Math.round(settings.transparency*100)+'%','800',15,L.transVal.w);
+  c.fillText(Math.round(settings.transparency*100)+'%',L.transVal.x,L.transVal.y+L.transVal.h/2+1);
+  c.textBaseline='alphabetic';
+  drawBtn(c,L.load,'🎬 Load',false);
+  drawBtn(c,L.play,localVid.paused?'▶ Play':'⏸ Pause',true);
+  drawBtn(c,L.full,'⛶ Full',false);
+  if(!localVid.src)drawBtn(c,L.centreLoad,'🎬 Load video file',true);
+}
 // Draw floating screen content to offscreen, then slice-draw with slight
 // cylindrical curve: edge columns shorter + shifted, centre tallest.
 function drawScreen(cx,cy,eyeX,eyeW,eyeH){
   const r=screenRect(cx,cy,eyeX,eyeW,eyeH),sw=r.w,sh=r.h;
+  screenHits.push({r});
+  const opacity=1-settings.transparency; // transparency slider: room shows through
   const pad=40;
   screenCv.width=(sw+pad*2)*dpr;screenCv.height=(sh+pad*2)*dpr;
   sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,sw+pad*2,sh+pad*2);
@@ -310,18 +436,21 @@ function drawScreen(cx,cy,eyeX,eyeW,eyeH){
   sctx.save();
   sctx.shadowColor='rgba(0,0,0,.55)';sctx.shadowBlur=30;sctx.shadowOffsetY=12;
   const g=sctx.createLinearGradient(x,y,x+sw,y+sh);
-  g.addColorStop(0,'rgba(14,24,52,.94)');g.addColorStop(.55,'rgba(30,27,75,.94)');
-  g.addColorStop(1,'rgba(8,47,73,.94)');
+  g.addColorStop(0,'rgba(14,24,52,'+(.94*opacity)+')');
+  g.addColorStop(.55,'rgba(30,27,75,'+(.94*opacity)+')');
+  g.addColorStop(1,'rgba(8,47,73,'+(.94*opacity)+')');
   roundRect(sctx,x,y,sw,sh,26);sctx.fillStyle=g;sctx.fill();
-  sctx.shadowBlur=0;sctx.lineWidth=2;sctx.strokeStyle='rgba(255,255,255,.65)';sctx.stroke();
+  sctx.shadowBlur=0;sctx.lineWidth=2;sctx.strokeStyle='rgba(255,255,255,'+(.65*Math.max(opacity,.35))+')';sctx.stroke();
   sctx.clip();
   const sg=sctx.createLinearGradient(x,y,x+sw,y+sh*.5);
-  sg.addColorStop(0,'rgba(255,255,255,.20)');sg.addColorStop(.5,'rgba(255,255,255,0)');
+  sg.addColorStop(0,'rgba(255,255,255,'+(.20*opacity)+')');sg.addColorStop(.5,'rgba(255,255,255,0)');
   sctx.fillStyle=sg;sctx.fillRect(x,y,sw,sh);
   if(localVid.videoWidth){
     const scale=Math.max(sw/localVid.videoWidth,sh/localVid.videoHeight);
     const vw=localVid.videoWidth*scale,vh=localVid.videoHeight*scale;
+    sctx.globalAlpha=opacity;
     sctx.drawImage(localVid,x+(sw-vw)/2,y+(sh-vh)/2,vw,vh);
+    sctx.globalAlpha=1;
   }else{
     sctx.textAlign='center';sctx.fillStyle='#fff';
     fitFont(sctx,'🎬 Choose a video file','800',sh*.11,sw*.9);
@@ -329,6 +458,7 @@ function drawScreen(cx,cy,eyeX,eyeW,eyeH){
     sctx.fillStyle='#bae6fd';fitFont(sctx,'Local file only — no upload','600',sh*.07,sw*.9);
     sctx.fillText('Local file only — no upload',scx,y+sh*.62);
   }
+  sctx.save();sctx.translate(x,y);drawScreenControls(sctx,sw,sh);sctx.restore();
   sctx.restore();
   // Curved slice draw (stereo only; mono flat)
   const slices=stereo?36:1,curve=stereo?0.10:0;
@@ -346,6 +476,7 @@ function loop(t){
   if(!running)return;
   frames++;if(t-fpsT>=1000){fps=frames;frames=0;fpsT=t;}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  screenHits=[];
   const eyes=stereo?[{x:0,w:W/2},{x:W/2,w:W/2}]:[{x:0,w:W}];
   const off=anchored?screenOffset(yaw-centerYaw,pitch-centerPitch,settings.gyro,eyes[0].w,H):{x:0,y:0};
   smoothX+=(off.x+dragX-smoothX)*.12;
@@ -362,7 +493,7 @@ function loop(t){
   hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
     '<br>Mode: '+(anchored?'🧭 Anchored (gyro '+(gyroOK?'✅':'⚠️')+')':'🎯 Centre-locked')+
     '<br>Distortion '+settings.dist+' • IPD '+settings.ipd+(glOK?'':' • ⚠️ no WebGL')+
-    '<br>Drag=move • Double-tap=recenter+controls';
+    '<br>Tap screen=buttons • Drag=move • Double-tap=recenter';
   requestAnimationFrame(loop);
 }
 </script>
