@@ -423,28 +423,21 @@ function drawScreenControls(c,sw,sh){
   drawBtn(c,L.full,'⛶ Full',false);
   if(!localVid.src)drawBtn(c,L.centreLoad,'🎬 Load video file',true);
 }
-// Draw floating screen content to offscreen, then slice-draw with slight
-// cylindrical curve: edge columns shorter + shifted, centre tallest.
+// Draw floating screen as ONE image. Do not slice it into vertical strips:
+// overlapping translucent slices double-blend at every seam, which showed as
+// vertical lines when transparency was raised. Smooth alpha on video only;
+// no panel texture/gradient/sheen behind it; controls stay solid.
 function drawScreen(cx,cy,eyeX,eyeW,eyeH){
   const r=screenRect(cx,cy,eyeX,eyeW,eyeH),sw=r.w,sh=r.h;
   screenHits.push({r});
   const opacity=1-settings.transparency; // transparency slider: room shows through
   const pad=40;
-  screenCv.width=(sw+pad*2)*dpr;screenCv.height=(sh+pad*2)*dpr;
+  const cw=Math.round((sw+pad*2)*dpr),ch=Math.round((sh+pad*2)*dpr);
+  if(screenCv.width!==cw||screenCv.height!==ch){screenCv.width=cw;screenCv.height=ch;}
   sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,sw+pad*2,sh+pad*2);
   const x=pad,y=pad,scx=pad+sw/2;
   sctx.save();
-  sctx.shadowColor='rgba(0,0,0,.55)';sctx.shadowBlur=30;sctx.shadowOffsetY=12;
-  const g=sctx.createLinearGradient(x,y,x+sw,y+sh);
-  g.addColorStop(0,'rgba(14,24,52,'+(.94*opacity)+')');
-  g.addColorStop(.55,'rgba(30,27,75,'+(.94*opacity)+')');
-  g.addColorStop(1,'rgba(8,47,73,'+(.94*opacity)+')');
-  roundRect(sctx,x,y,sw,sh,26);sctx.fillStyle=g;sctx.fill();
-  sctx.shadowBlur=0;sctx.lineWidth=2;sctx.strokeStyle='rgba(255,255,255,'+(.65*Math.max(opacity,.35))+')';sctx.stroke();
-  sctx.clip();
-  const sg=sctx.createLinearGradient(x,y,x+sw,y+sh*.5);
-  sg.addColorStop(0,'rgba(255,255,255,'+(.20*opacity)+')');sg.addColorStop(.5,'rgba(255,255,255,0)');
-  sctx.fillStyle=sg;sctx.fillRect(x,y,sw,sh);
+  roundRect(sctx,x,y,sw,sh,26);sctx.clip();
   if(localVid.videoWidth){
     const scale=Math.max(sw/localVid.videoWidth,sh/localVid.videoHeight);
     const vw=localVid.videoWidth*scale,vh=localVid.videoHeight*scale;
@@ -452,6 +445,9 @@ function drawScreen(cx,cy,eyeX,eyeW,eyeH){
     sctx.drawImage(localVid,x+(sw-vw)/2,y+(sh-vh)/2,vw,vh);
     sctx.globalAlpha=1;
   }else{
+    sctx.globalAlpha=Math.max(opacity,.55);
+    sctx.fillStyle='#0e1834';sctx.fillRect(x,y,sw,sh);
+    sctx.globalAlpha=1;
     sctx.textAlign='center';sctx.fillStyle='#fff';
     fitFont(sctx,'🎬 Choose a video file','800',sh*.11,sw*.9);
     sctx.fillText('🎬 Choose a video file',scx,y+sh*.48);
@@ -460,16 +456,11 @@ function drawScreen(cx,cy,eyeX,eyeW,eyeH){
   }
   sctx.save();sctx.translate(x,y);drawScreenControls(sctx,sw,sh);sctx.restore();
   sctx.restore();
-  // Curved slice draw (stereo only; mono flat)
-  const slices=stereo?36:1,curve=stereo?0.10:0;
-  for(let i=0;i<slices;i++){
-    const u0=i/slices,u1=(i+1)/slices,um=(u0+u1)/2;
-    const bend=1-curve*Math.pow(Math.abs(um-.5)*2,2); // edges 90% height
-    const dh=(sh+pad*2)*bend;
-    ctx.drawImage(screenCv,
-      u0*screenCv.width,0,(u1-u0)*screenCv.width,screenCv.height,
-      r.x-pad+u0*(sw+pad*2),r.cy-dh/2,(u1-u0)*(sw+pad*2)+1,dh);
-  }
+  // Solid border on top, drawn once (not faded with the video).
+  roundRect(sctx,x,y,sw,sh,26);
+  sctx.lineWidth=2;sctx.strokeStyle='rgba(255,255,255,.65)';sctx.stroke();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(screenCv,r.x-pad,r.y-pad,sw+pad*2,sh+pad*2);
 }
 
 function loop(t){
