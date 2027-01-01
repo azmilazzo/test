@@ -23,7 +23,7 @@
   button.secondary{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:none}
   button:active{transform:scale(.97)}
   #controls{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;
-    width:min(96vw,920px);padding:12px 16px;border-radius:20px;display:none;
+    width:min(96vw,920px);max-height:94vh;overflow:auto;padding:12px 16px;border-radius:20px;display:none;
     background:rgba(8,12,26,.78);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(14px)}
   #controls .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   label{font-size:13px;color:#dbe7ff;display:block}
@@ -31,8 +31,7 @@
   input[type=range]{width:100%;accent-color:#38bdf8;height:28px}
   #controls .row{margin-top:6px}
   #controls button{padding:10px 16px;font-size:14px}
-  #hud{position:fixed;left:8px;top:8px;z-index:8;padding:6px 9px;border-radius:10px;display:none;max-width:42vw;
-    background:rgba(0,0,0,.55);font-size:11px;line-height:1.45;color:#e0f2fe;pointer-events:none}
+  #camZoomNote{font-size:11px;color:#a5c4fc;display:block;margin-top:-4px}
   #err{color:#fecaca;display:none}
   .privacy{font-size:13px;color:#a5c4fc!important}
   @media (max-width:640px){#controls .sliders{grid-template-columns:1fr 1fr}}
@@ -43,7 +42,6 @@
 <video id="cam" playsinline muted autoplay></video>
 <video id="localVid" playsinline loop></video>
 <input id="filePick" type="file" accept="video/*" style="display:none">
-<div id="hud"></div>
 
 <div class="panel" id="startPanel">
   <h1>🥽 Passthrough Video</h1>
@@ -54,7 +52,8 @@
     <li>Adjust sliders, tap Fullscreen, then insert into Cardboard</li>
     <li>Screen stays <b>centre-locked</b>. <b>Drag</b> to move, <b>double-tap</b> to recentre</li>
     <li>Buttons are <b>inside the floating screen</b> (both eyes): Load, Play/Pause, Seek, Transparency, Fullscreen. <b>Tap screen</b> to show/hide them</li>
-    <li>In headset: tune <b>Distortion</b> until straight lines look straight, <b>IPD</b> until images merge into one</li>
+    <li>In headset: tune <b>Eye gap</b> until L/R sit side by side, <b>Lens size</b> to fit your headset, <b>Distortion</b> until straight lines look straight</li>
+    <li><b>Camera zoom</b> starts at the widest the phone exposes (ultra-wide 0.5× if available); slide to zoom in</li>
   </ol>
   <p id="err"></p>
   <div class="row">
@@ -80,8 +79,13 @@
       <input id="bright" type="range" min="25" max="110" value="85"></label>
     <label>Distortion <b id="distVal">45</b>
       <input id="dist" type="range" min="0" max="100" value="45"></label>
-    <label>IPD shift <b id="ipdVal">0</b>
-      <input id="ipd" type="range" min="-40" max="40" value="0"></label>
+    <label>Eye gap (close L/R) <b id="eyeGapVal">0%</b>
+      <input id="eyeGap" type="range" min="-30" max="100" value="0"></label>
+    <label>Lens size <b id="lensVal">100%</b>
+      <input id="lens" type="range" min="70" max="130" value="100"></label>
+    <label>Camera zoom <b id="camZoomVal">1.00×</b>
+      <input id="camZoom" type="range" min="50" max="200" step="5" value="100">
+      <span id="camZoomNote">Widest exposed zoom applied on start</span></label>
     <label>Gyro sensitivity <b id="gyroVal">10</b>
       <input id="gyro" type="range" min="0" max="24" value="10"></label>
     <label>Screen transparency <b id="transVal">0%</b>
@@ -99,17 +103,18 @@
 <script>
 "use strict";
 const canvas=document.getElementById('view');
-const video=document.getElementById('cam'),hud=document.getElementById('hud');
+const video=document.getElementById('cam');
 const localVid=document.getElementById('localVid');let localURL=null,seeking=false;
 const $=id=>document.getElementById(id);
 // Offscreen 2D scene -> WebGL distortion pass (stereo). Mono = undistorted.
 const scene=document.createElement('canvas'),ctx=scene.getContext('2d');
 const screenCv=document.createElement('canvas'),sctx=screenCv.getContext('2d');
 let running=false,stereo=true,cameraOK=false,gyroOK=false,anchored=false;
-let W=0,H=0,dpr=1,fps=0,frames=0,fpsT=performance.now();
+let W=0,H=0,dpr=1;
 let yaw=0,pitch=0,centerYaw=0,centerPitch=0,hasCenter=false;
 let smoothX=0,smoothY=0,dragX=0,dragY=0,dragging=false,lastPX=0,lastPY=0,moved=0;
-const settings={size:.68,bright:.85,gyro:10,dist:45,ipd:0,transparency:0};
+const settings={size:.68,bright:.85,gyro:10,dist:45,eyeGap:0,lens:1,camZoom:1,transparency:0};
+let cameraTrack=null,hardwareZoom=false,zoomTimer=null;
 let screenControls=true,controlsShownAt=performance.now(),screenHits=[],controlPointer=false,seekPointer=false,transPointer=false,pendingTap=null;
 
 // ---------- WebGL barrel distortion ----------
@@ -119,20 +124,28 @@ function initGL(){
   if(!gl)return false;
   const vs='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   // Per-eye barrel pre-distortion: sample position pushed outward by (1+k*r^2),
-  // so the convex Cardboard lens straightens it. IPD shifts eye centres apart/together.
+  // so the convex Cardboard lens straightens it. Eye gap moves the two eye
+  // viewports toward each other (centres at 0.25+gap / 0.75-gap of width, so
+  // L/R can sit side by side and beyond into overlap, split at screen centre);
+  // lens scales each eye viewport around its centre.
   const fs=`precision mediump float;varying vec2 v;uniform sampler2D tex;
-    uniform float k;uniform float ipd;uniform float stereo;uniform float aspect;
+    uniform float k;uniform float gap;uniform float lens;uniform float stereo;uniform float aspect;
     void main(){
-      vec2 uv=v;
+      vec2 uv;
       if(stereo>0.5){
         float eye=step(0.5,v.x);               // 0 left, 1 right
-        vec2 e=vec2(fract(v.x*2.0),v.y);       // eye-local 0..1
-        vec2 c=vec2(0.5+(eye<0.5?ipd:-ipd),0.5);
-        vec2 d=e-c; d.x*=aspect*0.5;
+        float cx=eye<0.5?0.25+gap:0.75-gap;   // eye viewport centre (uv)
+        vec2 e=vec2((v.x-cx)/(0.5*lens)+0.5,(v.y-0.5)/lens+0.5); // eye-local 0..1
+        if(e.x<0.0||e.x>1.0||e.y<0.0||e.y>1.0){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+        vec2 d=e-vec2(0.5); d.x*=aspect*0.5;
         float r2=dot(d,d);
-        vec2 sd=c+d*(1.0+k*r2)/vec2(aspect*0.5,1.0);
+        vec2 sd=vec2(0.5)+d*(1.0+k*r2)/vec2(aspect*0.5,1.0);
         if(sd.x<0.0||sd.x>1.0||sd.y<0.0||sd.y>1.0){gl_FragColor=vec4(0.,0.,0.,1.);return;}
         uv=vec2((sd.x+eye)*0.5,sd.y);
+      }else{
+        vec2 e=(v-vec2(0.5))/lens+vec2(0.5);
+        if(e.x<0.0||e.x>1.0||e.y<0.0||e.y>1.0){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+        uv=e;
       }
       gl_FragColor=texture2D(tex,uv);
     }`;
@@ -154,7 +167,7 @@ function initGL(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  for(const n of['tex','k','ipd','stereo','aspect'])glLoc[n]=gl.getUniformLocation(glProg,n);
+  for(const n of['tex','k','gap','lens','stereo','aspect'])glLoc[n]=gl.getUniformLocation(glProg,n);
   return true;
 }
 const glOK=initGL();
@@ -165,13 +178,30 @@ function presentGL(){
   gl.uniform1i(glLoc.tex,0);
   // dist slider 0..100 -> k 0..0.55 (45 default = moderate Cardboard)
   gl.uniform1f(glLoc.k,stereo?settings.dist/100*0.55:0);
-  gl.uniform1f(glLoc.ipd,settings.ipd/1000); // -0.04..0.04 of eye width
+  gl.uniform1f(glLoc.gap,settings.eyeGap/100*0.18); // 100% close -> centres 0.43/0.57
+  gl.uniform1f(glLoc.lens,settings.lens);
   gl.uniform1f(glLoc.stereo,stereo?1:0);
   gl.uniform1f(glLoc.aspect,W/Math.max(H,1));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
-// Fallback 2D context only if WebGL unavailable
+// Fallback 2D context only if WebGL unavailable (same gap/lens geometry, no distortion)
 const ctx2d=glOK?null:canvas.getContext('2d');
+function present2D(){
+  ctx2d.setTransform(1,0,0,1,0,0);
+  ctx2d.fillStyle='#000';ctx2d.fillRect(0,0,canvas.width,canvas.height);
+  const gapUv=settings.eyeGap/100*0.18,lens=settings.lens;
+  if(!stereo){
+    const dw=canvas.width*lens,dh=canvas.height*lens;
+    ctx2d.drawImage(scene,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);return;}
+  for(let eye=0;eye<2;eye++){
+    const dw=canvas.width/2*lens,dh=canvas.height*lens;
+    const cx=(eye?0.75-gapUv:0.25+gapUv)*canvas.width;
+    ctx2d.save();ctx2d.beginPath();
+    ctx2d.rect(eye*canvas.width/2,0,canvas.width/2,canvas.height);ctx2d.clip();
+    ctx2d.drawImage(scene,eye*scene.width/2,0,scene.width/2,scene.height,
+      cx-dw/2,(canvas.height-dh)/2,dw,dh);
+    ctx2d.restore();}
+}
 
 function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);
   W=window.innerWidth;H=window.innerHeight;
@@ -206,6 +236,7 @@ async function start(mono){
       {video:{facingMode:{exact:'environment'}},audio:false});}
     catch(_){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     video.srcObject=stream;await video.play();cameraOK=true;
+    cameraTrack=stream.getVideoTracks()[0]||null;setupCameraZoom();
   }catch(err){
     cameraOK=false;
     $('err').textContent='⚠️ Camera unavailable ('+(err&&err.name||'error')+
@@ -213,9 +244,42 @@ async function start(mono){
     $('err').style.display='block';
   }
   $('startPanel').style.display='none';
-  $('controls').style.display='block';hud.style.display='block';
+  $('controls').style.display='block';
   running=true;recenter();requestAnimationFrame(loop);
 }
+// Camera zoom: use the track's exposed zoom range when available (min is the
+// ultra-wide 0.5x on logical multi-cameras) and start at the widest. If the
+// browser exposes no zoom, fall back to digital zoom in drawRoom (below 1x
+// shrinks the camera image; it cannot reveal more than the sensor frame).
+function fmtZoom(z){return z.toFixed(2)+'×';}
+function applyCameraZoom(pct,immediate){
+  settings.camZoom=pct/100;
+  $('camZoomVal').textContent=fmtZoom(settings.camZoom);
+  if(!hardwareZoom||!cameraTrack)return;
+  const run=()=>{cameraTrack.applyConstraints({advanced:[{zoom:settings.camZoom}]})
+    .catch(()=>{hardwareZoom=false;
+      $('camZoomNote').textContent='Camera zoom rejected — digital fallback';});};
+  if(immediate)run();
+  else{clearTimeout(zoomTimer);zoomTimer=setTimeout(run,120);}}
+function setupCameraZoom(){
+  const slider=$('camZoom');
+  let caps=null;
+  try{caps=cameraTrack&&cameraTrack.getCapabilities?cameraTrack.getCapabilities():null;}catch(_){}
+  if(caps&&caps.zoom&&isFinite(caps.zoom.min)&&isFinite(caps.zoom.max)){
+    hardwareZoom=true;
+    const minPct=Math.ceil(caps.zoom.min*100);
+    const maxPct=Math.max(minPct,Math.min(300,Math.floor(caps.zoom.max*100)));
+    slider.min=minPct;slider.max=maxPct;slider.step=1;slider.value=minPct;
+    $('camZoomNote').textContent='Widest exposed: '+fmtZoom(caps.zoom.min)+
+      (caps.zoom.min<1?' (ultra-wide)':'');
+    applyCameraZoom(minPct,true);
+  }else{
+    hardwareZoom=false;
+    slider.min=50;slider.max=200;slider.step=5;slider.value=100;
+    $('camZoomNote').textContent='Zoom not exposed by browser — digital fallback';
+    applyCameraZoom(100,true);
+  }}
+$('camZoom').addEventListener('input',e=>applyCameraZoom(+e.target.value,false));
 $('startBtn').onclick=()=>start(false);
 $('monoStartBtn').onclick=()=>start(true);
 function fmtT(t){if(!isFinite(t))return'0:00';t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
@@ -246,7 +310,8 @@ bindSlider('size','size',v=>v+'%',.01);
 bindSlider('bright','bright',v=>v+'%',.01);
 bindSlider('gyro','gyro',v=>v,1);
 bindSlider('dist','dist',v=>v,1);
-bindSlider('ipd','ipd',v=>v,1);
+bindSlider('eyeGap','eyeGap',v=>v+'%',1);
+bindSlider('lens','lens',v=>v+'%',.01);
 bindSlider('trans','transparency',v=>v+'%',.01);
 $('recenterBtn').onclick=recenter;
 $('modeBtn').onclick=()=>{anchored=!anchored;recenter();
@@ -283,11 +348,13 @@ function hitRect(px,py,r){return px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;}
 // Returns {action,frac} for a tap at canvas CSS coords, or null.
 function screenHit(px,py){
   for(const hit of screenHits){
-    const lx=px-hit.r.x,ly=py-hit.r.y;
-    if(lx<0||ly<0||lx>hit.r.w||ly>hit.r.h)continue;
-    const L=controlLayout(hit.r.w,hit.r.h);
-    if(!localVid.src&&hitRect(lx,ly,L.centreLoad))return{action:'load'};
-    if(controlsVisible()){
+    // Display splits at screen centre even when eye viewports overlap:
+    // a tap belongs to the eye on its side of the centre line.
+    if(stereo&&(hit.eyeIndex===0)!==(px<W/2))continue;
+    const lx=(px-hit.r.x)/hit.lens,ly=(py-hit.r.y)/hit.lens;
+    if(lx<0||ly<0||lx>hit.localR.w||ly>hit.localR.h)continue;
+    const L=controlLayout(hit.localR.w,hit.localR.h);
+    if(controlsVisible()){ // bar controls win over centre Load where they overlap
       if(hitRect(lx,ly,L.load))return{action:'load'};
       if(hitRect(lx,ly,L.play))return{action:'play'};
       if(hitRect(lx,ly,L.full))return{action:'full'};
@@ -295,6 +362,7 @@ function screenHit(px,py){
       if(hitRect(lx,ly,L.trans))return{action:'trans',frac:Math.max(0,Math.min(1,(lx-L.trans.x)/L.trans.w))};
       if(hitRect(lx,ly,L.bar))return{action:'bar'};
     }
+    if(!localVid.src&&hitRect(lx,ly,L.centreLoad))return{action:'load'};
     return{action:'screen'};
   }
   return null;
@@ -321,16 +389,17 @@ canvas.addEventListener('pointermove',e=>{if(!dragging)return;
   const dx=e.clientX-lastPX,dy=e.clientY-lastPY;moved+=Math.abs(dx)+Math.abs(dy);
   if(seekPointer||transPointer){const hit=screenHit(e.clientX,e.clientY);
     // Recompute fraction against the eye the pointer is in, even past track ends.
-    for(const h of screenHits){const L=controlLayout(h.r.w,h.r.h);
+    for(const h of screenHits){if(stereo&&(h.eyeIndex===0)!==(e.clientX<W/2))continue;
+      const L=controlLayout(h.localR.w,h.localR.h);
       const track=seekPointer?L.seek:L.trans;
       if(e.clientX>=h.r.x&&e.clientX<=h.r.x+h.r.w){
-        const frac=Math.max(0,Math.min(1,(e.clientX-h.r.x-track.x)/track.w));
+        const frac=Math.max(0,Math.min(1,((e.clientX-h.r.x)/h.lens-track.x)/track.w));
         if(seekPointer)applySeek(frac);else applyTrans(frac);break;}}
     lastPX=e.clientX;lastPY=e.clientY;return;}
   if(controlPointer){lastPX=e.clientX;lastPY=e.clientY;return;}
   const eyeW=stereo?W/2:W;
-  dragX=Math.max(-eyeW*.18,Math.min(eyeW*.18,dragX+dx));
-  dragY=Math.max(-H*.18,Math.min(H*.18,dragY+dy));
+  dragX=Math.max(-eyeW*.18,Math.min(eyeW*.18,dragX+dx/settings.lens));
+  dragY=Math.max(-H*.18,Math.min(H*.18,dragY+dy/settings.lens));
   lastPX=e.clientX;lastPY=e.clientY;});
 canvas.addEventListener('pointerup',e=>{
   dragging=false;const wasControl=controlPointer,wasSeek=seekPointer,wasTrans=transPointer;
@@ -358,7 +427,9 @@ function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);
 function drawRoom(x,y,w,h){
   ctx.save();roundRect(ctx,x+4,y+4,w-8,h-8,Math.min(w,h)*.16);ctx.clip();
   if(cameraOK&&video.videoWidth){
-    const scale=Math.max(w/video.videoWidth,h/video.videoHeight);
+    ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);
+    const digital=hardwareZoom?1:settings.camZoom;
+    const scale=Math.max(w/video.videoWidth,h/video.videoHeight)*digital;
     const vw=video.videoWidth*scale,vh=video.videoHeight*scale;
     ctx.filter='brightness('+settings.bright+')';
     ctx.drawImage(video,x+(w-vw)/2,y+(h-vh)/2,vw,vh);
@@ -427,9 +498,13 @@ function drawScreenControls(c,sw,sh){
 // overlapping translucent slices double-blend at every seam, which showed as
 // vertical lines when transparency was raised. Smooth alpha on video only;
 // no panel texture/gradient/sheen behind it; controls stay solid.
-function drawScreen(cx,cy,eyeX,eyeW,eyeH){
+function drawScreen(cx,cy,eyeX,eyeW,eyeH,eyeIndex){
   const r=screenRect(cx,cy,eyeX,eyeW,eyeH),sw=r.w,sh=r.h;
-  screenHits.push({r});
+  // Output (display) rect after eye-gap shift + lens scaling, for tap hits.
+  const gapUv=settings.eyeGap/100*0.18,lens=settings.lens;
+  const outCx=stereo?W*((eyeIndex?0.75:0.25)+(eyeIndex?-gapUv:gapUv)):W/2;
+  screenHits.push({localR:r,lens,eyeIndex,
+    r:{x:outCx+(r.x-(eyeX+eyeW/2))*lens,y:H/2+(r.y-H/2)*lens,w:r.w*lens,h:r.h*lens}});
   const opacity=1-settings.transparency; // transparency slider: room shows through
   const pad=40;
   const cw=Math.round((sw+pad*2)*dpr),ch=Math.round((sh+pad*2)*dpr);
@@ -465,26 +540,21 @@ function drawScreen(cx,cy,eyeX,eyeW,eyeH){
 
 function loop(t){
   if(!running)return;
-  frames++;if(t-fpsT>=1000){fps=frames;frames=0;fpsT=t;}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   screenHits=[];
   const eyes=stereo?[{x:0,w:W/2},{x:W/2,w:W/2}]:[{x:0,w:W}];
   const off=anchored?screenOffset(yaw-centerYaw,pitch-centerPitch,settings.gyro,eyes[0].w,H):{x:0,y:0};
   smoothX+=(off.x+dragX-smoothX)*.12;
   smoothY+=(off.y+dragY-smoothY)*.12;
-  for(const eye of eyes){
+  eyes.forEach((eye,i)=>{
     ctx.save();ctx.beginPath();ctx.rect(eye.x,0,eye.w,H);ctx.clip();
     drawRoom(eye.x,0,eye.w,H);
-    drawScreen(eye.x+eye.w/2+smoothX,H/2+smoothY,eye.x,eye.w,H);
+    drawScreen(eye.x+eye.w/2+smoothX,H/2+smoothY,eye.x,eye.w,H,i);
     ctx.restore();
-  }
+  });
   if(stereo){ctx.fillStyle='#000';ctx.fillRect(W/2-2,0,4,H);}
   if(glOK)presentGL();
-  else if(ctx2d){ctx2d.setTransform(1,0,0,1,0,0);ctx2d.drawImage(scene,0,0);}
-  hud.innerHTML='FPS '+fps+'<br>Camera: '+(cameraOK?'✅ on':'⚠️ fallback')+
-    '<br>Mode: '+(anchored?'🧭 Anchored (gyro '+(gyroOK?'✅':'⚠️')+')':'🎯 Centre-locked')+
-    '<br>Distortion '+settings.dist+' • IPD '+settings.ipd+(glOK?'':' • ⚠️ no WebGL')+
-    '<br>Tap screen=buttons • Drag=move • Double-tap=recenter';
+  else if(ctx2d)present2D();
   requestAnimationFrame(loop);
 }
 </script>
